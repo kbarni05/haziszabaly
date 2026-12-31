@@ -12,7 +12,7 @@ $GradleBat = "$Tools\gradle-8.9\bin\gradle.bat"
 $SdkDir = "$env:LOCALAPPDATA\Android\Sdk"
 
 if (-not $JdkHome -or -not (Test-Path $GradleBat)) {
-  throw "Hiányzik a hordozható JDK 17 vagy Gradle 8.9 innen: $Tools"
+  throw "Hianyzik a hordozhato JDK 17 vagy Gradle 8.9 innen: $Tools"
 }
 
 $env:JAVA_HOME = $JdkHome
@@ -54,7 +54,7 @@ $Min = if ($Parts.Length -gt 1) { [int]($Parts[1]) } else { 0 }
 $Pat = if ($Parts.Length -gt 2) { [int]($Parts[2]) } else { 0 }
 $VCode = $Maj * 10000 + $Min * 100 + $Pat
 
-Write-Host "Fordítás: Háziszabály v$CleanVer (versionCode=$VCode, repo=$Repo)..."
+Write-Host "Forditas: Haziszabaly v$CleanVer (versionCode=$VCode, repo=$Repo)..."
 & $GradleBat -p "$Root\android" assembleRelease `
   "-PversionName=$CleanVer" `
   "-PversionCode=$VCode" `
@@ -66,19 +66,23 @@ $DistDir = "$Root\dist"
 New-Item -ItemType Directory -Force -Path $DistDir | Out-Null
 $OutApk = "$DistDir\haziszabaly-v$CleanVer.apk"
 Copy-Item "$Root\android\app\build\outputs\apk\release\app-release.apk" $OutApk -Force
-Write-Host "[OK] Kész aláírt APK: $OutApk"
+Write-Host "[OK] Kesz alairt APK: $OutApk"
 
 if ($Publish) {
   $Tag = "v$CleanVer"
   git tag -f $Tag
   git push origin $Tag --force
-  gh release view $Tag -R $Repo 2>$null
-  if ($LASTEXITCODE -eq 0) {
+  $prevEap = $ErrorActionPreference
+  $ErrorActionPreference = "Continue"
+  gh release view $Tag -R $Repo 2>$null | Out-Null
+  $exists = ($LASTEXITCODE -eq 0)
+  $ErrorActionPreference = $prevEap
+  if ($exists) {
     gh release upload $Tag $OutApk -R $Repo --clobber
   } else {
     gh release create $Tag $OutApk -R $Repo `
-      --title "Háziszabály $Tag" `
-      --notes "Háziszabály Android APK ($Tag) — beépített 4 magyar játékkal, telefonos Wi-Fi játékszerverrel és GitHub Auto-Updaterrel."
+      --title "Haziszabaly $Tag" `
+      --notes "Haziszabaly Android APK ($Tag) - beepitett 4 magyar jatekkal, telefonos Wi-Fi jatekszerverrel es GitHub Auto-Updaterrel."
   }
-  Write-Host "[OK] Publikálva GitHub Release-ként: https://github.com/$Repo/releases/tag/$Tag"
+  Write-Host "[OK] Publikalva GitHub Release-kent: https://github.com/$Repo/releases/tag/$Tag"
 }

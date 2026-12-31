@@ -19,10 +19,10 @@ import java.net.URLEncoder
 import java.time.Duration
 
 class EmbeddedServer(
-    private val context: Context,
+    private val appContext: Context,
     val port: Int = 3000
 ) {
-    private val content = ContentLoader.load(context)
+    private val content = ContentLoader.load(appContext)
     private val roomManager = RoomManager(content)
     private var engine: ApplicationEngine? = null
 
@@ -136,7 +136,7 @@ class EmbeddedServer(
                         return@get
                     }
                     try {
-                        val bytes = context.assets.open("public/$mapped").use { it.readBytes() }
+                        val bytes = appContext.assets.open("public/$mapped").use { it.readBytes() }
                         val ct = contentTypeFor(mapped)
                         call.respondBytes(bytes, ct)
                     } catch (_: Exception) {
