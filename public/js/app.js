@@ -116,6 +116,7 @@ const net = new GameNet({
     ui.connected = true;
     const saved = loadSession();
     if (saved && saved.roomCode && saved.token && (!prefilledRoom || prefilledRoom === saved.roomCode)) {
+      ui.autoRejoining = true;
       net.send({
         type: 'join_room',
         roomCode: saved.roomCode,
@@ -125,6 +126,7 @@ const net = new GameNet({
         stampColor: profile.color
       });
     } else {
+      ui.autoRejoining = false;
       render();
     }
   },
@@ -136,17 +138,22 @@ const net = new GameNet({
   },
   onMessage(msg) {
     if (msg.type === 'error') {
-      toast(msg.message || 'Hiba történt.', true);
-      if (msg.clearSession) {
+      const wasSilentAutoRejoin = Boolean(ui.autoRejoining && !ui.state);
+      ui.autoRejoining = false;
+      if (msg.clearSession || !ui.state) {
         clearSession();
         ui.state = null;
         ui.viewKey = null;
         render();
       }
+      if (!wasSilentAutoRejoin) {
+        toast(msg.message || 'Hiba történt.', true);
+      }
       return;
     }
 
     if (msg.type === 'kicked') {
+      ui.autoRejoining = false;
       clearSession();
       ui.state = null;
       ui.viewKey = null;
@@ -156,6 +163,7 @@ const net = new GameNet({
     }
 
     if (msg.type === 'left_room') {
+      ui.autoRejoining = false;
       clearSession();
       ui.state = null;
       ui.viewKey = null;
@@ -164,6 +172,7 @@ const net = new GameNet({
     }
 
     if (msg.type === 'state') {
+      ui.autoRejoining = false;
       const prevPhase = ui.state?.gameState?.phase;
       const prevGame = ui.state?.gameId;
       ui.state = msg;

@@ -160,16 +160,21 @@ class RoomManager(private val content: GameContent) {
 
         if (type == "join_room") {
             val code = msg.optString("roomCode", "").trim().uppercase()
+            val token = msg.optString("token", "").ifBlank { null }
             val room = rooms[code]
             if (room == null) {
-                socket.send(JSONObject().put("type", "error").put("message", "Nem található ilyen szobakód. Ellenőrizd a 4 betűt!"))
+                socket.send(
+                    JSONObject()
+                        .put("type", "error")
+                        .put("message", "Nem található ilyen szobakód. Ellenőrizd a 4 betűt!")
+                        .put("clearSession", token != null)
+                )
                 return@synchronized
             }
             if (msg.optBoolean("asHostDisplay", false)) {
                 attachHostDisplay(room, socket)
                 return@synchronized
             }
-            val token = msg.optString("token", "").ifBlank { null }
             val err = joinPlayer(
                 room,
                 socket,

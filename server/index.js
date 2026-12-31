@@ -151,7 +151,11 @@ wss.on('connection', (ws) => {
     if (type === 'join_room') {
       const room = rooms.getRoom(msg.roomCode);
       if (!room) {
-        send(ws, { type: 'error', message: 'Nem található ilyen szobakód. Ellenőrizd a 4 betűt!' });
+        send(ws, {
+          type: 'error',
+          message: 'Nem található ilyen szobakód. Ellenőrizd a 4 betűt!',
+          clearSession: Boolean(msg.token)
+        });
         return;
       }
       if (msg.asHostDisplay) {
