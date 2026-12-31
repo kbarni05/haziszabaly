@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Haziszabaly" parent="Theme.MaterialComponents.Light.NoActionBar">
+        <item name="colorPrimary">#D9422B</item>
+        <item name="colorPrimaryVariant">#181614</item>
+        <item name="colorOnPrimary">#FFFDF7</item>
+        <item name="colorSecondary">#1D4ED8</item>
+        <item name="android:statusBarColor">#181614</item>
+        <item name="android:navigationBarColor">#181614</item>
+        <item name="android:windowBackground">#F3ECE0</item>
+    </style>
+</resources>

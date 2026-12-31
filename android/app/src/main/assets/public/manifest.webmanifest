@@ -1,0 +1,17 @@
+{
+  "name": "Háziszabály — Társasjátékok",
+  "short_name": "Háziszabály",
+  "description": "Helyi hálózatos társasjáték-gyűjtemény Android és iOS telefonokra.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F3ECE0",
+  "theme_color": "#181614",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

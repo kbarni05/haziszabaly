@@ -1,0 +1,107 @@
+name: Android APK Kiadás (Auto-Updater)
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Verziószám (pl. 1.0.1)'
+        required: true
+        default: '1.0.0'
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Kód letöltése
+        uses: actions/checkout@v4
+
+      - name: Node.js beállítása és Android assetek szinkronizálása
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: node scripts/sync-android-assets.mjs
+
+      - name: Java 17 beállítása
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Gradle 8.9 beállítása
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Verziószám kiszámítása
+        id: ver
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            RAW="${{ github.event.inputs.version }}"
+          else
+            RAW="${GITHUB_REF_NAME}"
+          fi
+          VER="${RAW#v}"
+          IFS='.' read -r MAJ MIN PAT <<< "$VER"
+          MAJ=${MAJ:-1}; MIN=${MIN:-0}; PAT=${PAT:-0}
+          VCODE=$((MAJ * 10000 + MIN * 100 + PAT))
+          echo "version=$VER" >> "$GITHUB_OUTPUT"
+          echo "tag=v$VER" >> "$GITHUB_OUTPUT"
+          echo "vcode=$VCODE" >> "$GITHUB_OUTPUT"
+
+      - name: Aláíró keystore előkészítése (ha be van állítva)
+        id: sign
+        shell: bash
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > /tmp/haziszabaly-release.p12
+            echo "ks_path=/tmp/haziszabaly-release.p12" >> "$GITHUB_OUTPUT"
+          else
+            echo "ks_path=" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Release APK fordítása
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ steps.sign.outputs.ks_path }}
+          ANDROID_KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASS: ${{ secrets.ANDROID_KEY_PASS }}
+        run: |
+          gradle -p android assembleRelease \
+            -PversionName="${{ steps.ver.outputs.version }}" \
+            -PversionCode="${{ steps.ver.outputs.vcode }}" \
+            -PgithubRepo="${{ github.repository }}"
+
+      - name: APK átnevezése
+        run: |
+          mkdir -p dist
+          cp android/app/build/outputs/apk/release/app-release.apk "dist/haziszabaly-${{ steps.ver.outputs.tag }}.apk"
+          ls -lh dist/
+
+      - name: APK mentése Workflow Artifactként
+        uses: actions/upload-artifact@v4
+        with:
+          name: haziszabaly-${{ steps.ver.outputs.tag }}-apk
+          path: dist/haziszabaly-${{ steps.ver.outputs.tag }}.apk
+
+      - name: GitHub Release publikálása (Auto-Updater forrás)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ steps.ver.outputs.tag }}"
+          APK="dist/haziszabaly-${TAG}.apk"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$APK" --clobber
+          else
+            gh release create "$TAG" "$APK" \
+              --title "Háziszabály ${TAG}" \
+              --notes "Háziszabály Android APK kiadás (${TAG}) — beépített 4 játékkal, telefonos Wi-Fi szerverrel és GitHub Auto-Updaterrel."
+          fi
