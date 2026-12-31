@@ -34,6 +34,13 @@ class RoomManager(private val content: GameContent) {
         )
         val GAME_METAS = listOf(
             CoverStoryGame.META,
+            ImpostorGame.META,
+            MostLikelyGame.META,
+            DrinktionaryGame.META,
+            BrokenPhoneGame.META,
+            QuiplashGame.META,
+            HeadsUpGame.META,
+            FishbowlGame.META,
             DialInGame.META,
             CounterfeitGame.META,
             UnderPressureGame.META
@@ -57,6 +64,7 @@ class RoomManager(private val content: GameContent) {
         val tokens = HashMap<String, String>()
         val hostDisplays = LinkedHashSet<ClientSocket>()
         var selectedGameId = "cover-story"
+        var shotsMode = true
         var game: GameEngine? = null
         var gameId: String? = null
         var gameMeta: GameMeta? = null
@@ -201,6 +209,16 @@ class RoomManager(private val content: GameContent) {
                     socket.send(JSONObject().put("type", "error").put("message", "Előbb fejezzétek be az aktuális kört."))
                 } else {
                     room.selectedGameId = gid
+                    room.lastActivity = System.currentTimeMillis()
+                    broadcastRoom(room)
+                }
+            }
+            "toggle_shots" -> {
+                val p = pid?.let { room.players[it] }
+                if (p == null || !p.isHost) {
+                    socket.send(JSONObject().put("type", "error").put("message", "Csak a házigazda kapcsolhatja a Buli / Feles módot."))
+                } else {
+                    room.shotsMode = if (msg.has("enabled")) msg.optBoolean("enabled", !room.shotsMode) else !room.shotsMode
                     room.lastActivity = System.currentTimeMillis()
                     broadcastRoom(room)
                 }
@@ -444,6 +462,13 @@ class RoomManager(private val content: GameContent) {
 
         room.game = when (gameId) {
             "cover-story" -> CoverStoryGame(content, options, helpers)
+            "impostor" -> ImpostorGame(content, options, helpers)
+            "most-likely" -> MostLikelyGame(content, options, helpers)
+            "drinktionary" -> DrinktionaryGame(content, options, helpers)
+            "broken-phone" -> BrokenPhoneGame(content, helpers)
+            "quiplash" -> QuiplashGame(content, helpers)
+            "heads-up" -> HeadsUpGame(content, helpers)
+            "fishbowl" -> FishbowlGame(content, helpers)
             "dial-in" -> DialInGame(content, options, helpers)
             "counterfeit" -> CounterfeitGame(content, helpers)
             "under-pressure" -> UnderPressureGame(content, options, helpers)
@@ -486,6 +511,7 @@ class RoomManager(private val content: GameContent) {
                 put("type", "state")
                 put("roomCode", room.code)
                 put("selectedGameId", room.selectedGameId)
+                put("shotsMode", room.shotsMode)
                 put("gameId", room.gameId ?: JSONObject.NULL)
                 put("gameMeta", room.gameMeta?.toJson() ?: JSONObject.NULL)
                 put("games", gamesArr)
@@ -514,6 +540,7 @@ class RoomManager(private val content: GameContent) {
             put("type", "host_state")
             put("roomCode", room.code)
             put("selectedGameId", room.selectedGameId)
+            put("shotsMode", room.shotsMode)
             put("gameId", room.gameId ?: JSONObject.NULL)
             put("gameMeta", room.gameMeta?.toJson() ?: JSONObject.NULL)
             put("games", gamesListJson())

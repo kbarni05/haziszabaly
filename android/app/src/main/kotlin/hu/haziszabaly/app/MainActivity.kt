@@ -155,7 +155,7 @@ class MainActivity : AppCompatActivity() {
                 setPadding(0, dp(4), 0, dp(6))
             })
             addView(TextView(this@MainActivity).apply {
-                text = "Mind a 4 játék (Fedősztori, Ráhangoló, Hamisítvány, Nyomás alatt) beépítve az appba — PC nélkül is indíthatsz szobát telefonról, és iPhone-ról is csatlakozhatnak QR-kóddal!"
+                text = "11 magyar társasjáték (Törött telefon, Ki a legvalószínűbb?, Kamuszótár, Imposztor, Homlokra!, Kalapjáték, Csattanó, Fedősztori, Ráhangoló, Hamisítvány, Nyomás alatt) + Buli/Feles mód beépítve — PC nélkül is indíthatsz szobát, és iPhone-ról is csatlakozhatnak QR-kóddal!"
                 textSize = 14f
                 setTextColor(colSoft)
             })

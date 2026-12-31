@@ -9,6 +9,7 @@ export const meta = {
   maxPlayers: 10,
   recommended: '2–10 fő',
   accent: 'cobalt',
+  shotsRule: 'Aki a körben teljesen mellélő (0 pont), iszik 1 kortyot! Aki telitalálatot (+4 p) szerez, kioszthat egy felest!',
   rules: [
     'Minden körben egy Rádiós látja a célzónát a két véglet közötti tárcsán.',
     'A Rádiós ad egy szellemes nyomot, ami szerinte pont oda esik a skálán.',

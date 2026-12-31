@@ -894,5 +894,686 @@
     "Kukta-nyomás: Engedd le a gőzt, mielőtt elszáll a fedő!",
     "Bomba-hatástalanítás: Vágd el a drótot az utolsó pillanatban!",
     "Magasfeszültség: Húzd ki a dugót, mielőtt lecsap a biztosíték!"
+  ],
+  "mostLikelyPrompts": [
+    "Ki csatlakozna véletlenül egy szektához csak azért, mert ingyen volt a pogácsa?",
+    "Ki vitatkozna hajnal háromkor egy parkolóautomatával?",
+    "Ki felejtené el a saját esküvője dátumát?",
+    "Ki halna meg elsőként egy horrorfilmben?",
+    "Ki adná el a lelkét egy friss sajtos-tejfölös lángosért?",
+    "Ki küldene véletlenül kínos üzenetet a családi csoportba?",
+    "Ki maradna le a repülőről a duty-free parfümök miatt?",
+    "Ki próbálna meg egy medvével szelfizni?",
+    "Ki venné meg a legdrágább, teljesen haszontalan kütyüt éjfélkor az interneten?",
+    "Ki sírna el magát egy megható bankreklámon?",
+    "Ki beszélne ki egy titkot öt perccel azután, hogy megesküdött, hallgatni fog?",
+    "Ki csinálna a legkisebb megfázásból haldoklást?",
+    "Ki költözne el egyik napról a másikra egy lakatlan szigetre?",
+    "Ki maradna bent véletlenül zárás után egy IKEA-ban?",
+    "Ki nyerne meg egy vitát úgy, hogy közben egyáltalán nincs igaza?",
+    "Ki hívná fel az exét két feles után?",
+    "Ki bírná ki a legtovább telefon nélkül egy hétig?",
+    "Ki rendelne pizzát, majd aludna el, mielőtt megérkezik a futár?",
+    "Ki menne el papucsban egy elegáns étterembe?",
+    "Ki találna ki a legátlátszóbb kifogást a munkából való lógásra?",
+    "Ki lenne a legjobb bűntárs egy bankrablásban?",
+    "Ki buktatná le az egész bandát ugyanabban a bankrablásban?",
+    "Ki barátkozna össze egy kóborkutyával és vinné haza kérdezés nélkül?",
+    "Ki nevetné el magát egy komoly tárgyaláson vagy temetésen?",
+    "Ki tudná a legjobban megjátszani, hogy ért a borokhoz?",
+    "Ki énekelne a legteljesebb átéléssel karaoke-n, teljesen hamisan?",
+    "Ki indítana saját podcastot a semmiről?",
+    "Ki menne férjhez / nősülne meg Las Vegasban egy idegennel?",
+    "Ki veszítené el a kulcsát egy bezárt szobában?",
+    "Ki bírná ki a legrövidebb ideig egy némasági fogadalmat?",
+    "Ki lenne képes a saját nevét is elírni egy hivatalos papíron?",
+    "Ki fogadna el egy gyanúsan olcsó nyaralást egy ismeretlentől?",
+    "Ki állítana be tizennégy ébresztőt és aludna át mégis mindegyiken?",
+    "Ki lenne képes egyedül megenni egy teljes tepsi süteményt, majd letagadni?",
+    "Ki tévedne el egy egyenes utcában Google Maps-szel együtt?",
+    "Ki venné túl komolyan egy baráti társasjáték szabályait?",
+    "Ki dobna ki véletlenül valami nagyon értékeset takarítás közben?",
+    "Ki írna ötoldalas panaszlevelet egy langyos leves miatt?",
+    "Ki lenne a legvalószínűbb, hogy híres mém lesz belőle?",
+    "Ki hagyna ott egy egész fizetést egy fesztiválon egyetlen este alatt?",
+    "Ki felejtené otthon a pénztárcáját pontosan akkor, amikor fizetni kell?",
+    "Ki mondaná azt, hogy „csak egy sörre jövök”, majd zárná be a kocsmát?",
+    "Ki tudna elaludni egy rockkoncert első sorában?",
+    "Ki kérne bocsánatot egy széktől, ha belerúgott?",
+    "Ki esne szerelembe valakivel egyetlen liftút alatt?",
+    "Ki lenne a legrosszabb sofőr egy zombiapokalipszisben?",
+    "Ki élné túl mégis az egész zombiapokalipszist puszta szerencsével?",
+    "Ki tenne ananászt mindenre, csak hogy provokálja az asztalt?",
+    "Ki vágna magának frufrut hajnali kettőkor és bánná meg rögtön?",
+    "Ki fizetne elő egy konditeremre januárban, hogy aztán egyszer se menjen el?",
+    "Ki csapna fel influenszernek holnap reggel?",
+    "Ki felejtené el, ki hívta meg a buliba, amin épp ott van?",
+    "Ki próbálna meg alkudozni egy szupermarket pénztáránál?",
+    "Ki lenne az, aki a legtöbbet beszél, amikor elvileg filmet nézünk?",
+    "Ki kérne még egy kört akkor is, amikor már mindenki haza akar menni?"
+  ],
+  "drinktionaryWords": [
+    {
+      "word": "Gánica",
+      "def": "Krumpliból és lisztből főzött, szaggatott parasztétel (a dödölle rokona)."
+    },
+    {
+      "word": "Fityula",
+      "def": "Régi falusi asszonyok díszes, csipkés főkötője."
+    },
+    {
+      "word": "Szuszék",
+      "def": "Gabona vagy liszt tárolására szolgáló nagy, fedeles faláda."
+    },
+    {
+      "word": "Tüsző",
+      "def": "Széles, zsebes bőröv, amelyben régen pénzt és tűzszerszámot tartottak."
+    },
+    {
+      "word": "Mángorló",
+      "def": "Rovátkolt fadarab, amellyel a kimosott ruhát simították ki vasaló helyett."
+    },
+    {
+      "word": "Csiriz",
+      "def": "Lisztből és vízből főzött, házi készítésű ragasztó."
+    },
+    {
+      "word": "Pendely",
+      "def": "A hagyományos női népviselet vászon alsószoknyája."
+    },
+    {
+      "word": "Lajbi",
+      "def": "Hagyományos, gombos, ujjatlan posztómellény."
+    },
+    {
+      "word": "Zsúp",
+      "def": "Kévébe kötött rozsszalma, amelyből régen háztetőt fontak."
+    },
+    {
+      "word": "Stelázsi",
+      "def": "Többpolcos, nyitott faállvány a kamrában befőttek tárolására."
+    },
+    {
+      "word": "Stafírung",
+      "def": "A menyasszony házasságba vitt hozománya, főleg ágynemű és kelengye."
+    },
+    {
+      "word": "Pántlika",
+      "def": "Színes, szőtt szalag, amelyet hajba vagy népviseletre kötöttek."
+    },
+    {
+      "word": "Szekerce",
+      "def": "Rövid nyelű, egykezes kisbalta fafaragáshoz."
+    },
+    {
+      "word": "Gubacs",
+      "def": "A tölgyfán darázslárva hatására növő, kemény kerek gömb."
+    },
+    {
+      "word": "Csutak",
+      "def": "Szalmából csavart csomó, amivel lovakat dörzsöltek le tisztításkor."
+    },
+    {
+      "word": "Kótyavetye",
+      "def": "Nyilvános árverés, ahol áron alul adták el a holmikat."
+    },
+    {
+      "word": "Kódis",
+      "def": "Régi magyar tájszó a koldusra."
+    },
+    {
+      "word": "Bürök",
+      "def": "Erősen mérgező, fehér virágú gyomnövény."
+    },
+    {
+      "word": "Csetresz",
+      "def": "Összefoglaló régi szó az apró konyhai edényekre, bögrékre és csészékre."
+    },
+    {
+      "word": "Firhang",
+      "def": "Régi magyarosított szó az ablakfüggönyre."
+    },
+    {
+      "word": "Gádor",
+      "def": "Házbejárat vagy pince előtti falazott, fedett kis előtér."
+    },
+    {
+      "word": "Pörge",
+      "def": "Felfelé kunkorodó, hegyes — főleg bajuszra vagy kalapkarimára mondták."
+    },
+    {
+      "word": "Lajtorja",
+      "def": "Régi magyar szó a falétrára."
+    },
+    {
+      "word": "Kaszakő",
+      "def": "Finom szemcséjű fenőkő, amelyet vízben tartva használnak a kasza élezésére."
+    },
+    {
+      "word": "Mákony",
+      "def": "Régi irodalmi szó a kábító hatású mák-kivonatra vagy ópiumra."
+    },
+    {
+      "word": "Süveg",
+      "def": "Karima nélküli, kúp vagy henger alakú régi nemez- vagy prémsapka."
+    },
+    {
+      "word": "Csíramálé",
+      "def": "Csíráztatott búzából sütött, természetesen édes régi magyar lepény."
+    },
+    {
+      "word": "Véka",
+      "def": "Régi űrmérték és fapántos faedény gabona mérésére (kb. 25–30 liter)."
+    },
+    {
+      "word": "Kármentő",
+      "def": "Lapos, peremes fémtálca a kifolyt folyadék felfogására."
+    },
+    {
+      "word": "Zsindely",
+      "def": "Vékony, egymásba csúsztatott falapocska háztetők fedésére."
+    },
+    {
+      "word": "Cinterem",
+      "def": "Régi templom körüli, kerítéssel elkerített udvar és temetőkert."
+    },
+    {
+      "word": "Kaláka",
+      "def": "Közös, önkéntes falusi munka, ahol a szomszédok kölcsönösen segítenek egymásnak."
+    },
+    {
+      "word": "Lóca",
+      "def": "Háttámla nélküli, hosszú, egyszerű falusi fapad."
+    },
+    {
+      "word": "Hokedli",
+      "def": "Támla nélküli, négylábú konyhai ülőke."
+    },
+    {
+      "word": "Tályog",
+      "def": "Zárt, gennyel teli gyulladásos csomó a bőr alatt."
+    },
+    {
+      "word": "Kelepce",
+      "def": "Vadak vagy rágcsálók elfogására szolgáló csapda."
+    },
+    {
+      "word": "Béklyó",
+      "def": "Lábakra tett bőr- vagy vasbilincs, amely gátolja a futást."
+    },
+    {
+      "word": "Puliszka",
+      "def": "Kukoricalisztből főzött, sűrű, szeletelhető kása."
+    },
+    {
+      "word": "Tőzeg",
+      "def": "Mocsarakban elhalt növényekből összeállt, fűtésre is használt barna talajréteg."
+    },
+    {
+      "word": "Szekérderék",
+      "def": "A lovas szekér oldaldeszkákkal határolt rakodótere."
+    }
+  ],
+  "impostorPairs": [
+    [
+      "Kávé",
+      "Tea"
+    ],
+    [
+      "Lángos",
+      "Palacsinta"
+    ],
+    [
+      "Balaton",
+      "Tenger"
+    ],
+    [
+      "Villamos",
+      "Metró"
+    ],
+    [
+      "Sör",
+      "Bor"
+    ],
+    [
+      "Krumpli",
+      "Rizs"
+    ],
+    [
+      "Pizza",
+      "Gyros"
+    ],
+    [
+      "Mozi",
+      "Színház"
+    ],
+    [
+      "Bicikli",
+      "Roller"
+    ],
+    [
+      "Szálloda",
+      "Kemping"
+    ],
+    [
+      "Párna",
+      "Takaró"
+    ],
+    [
+      "Cipő",
+      "Papucs"
+    ],
+    [
+      "Kacsa",
+      "Liba"
+    ],
+    [
+      "Vámpír",
+      "Zombi"
+    ],
+    [
+      "Gitár",
+      "Hegedű"
+    ],
+    [
+      "Télapó",
+      "Húsvéti nyúl"
+    ],
+    [
+      "Fodrász",
+      "Borbély"
+    ],
+    [
+      "Szauna",
+      "Jakuzzi"
+    ],
+    [
+      "Ketchup",
+      "Majonéz"
+    ],
+    [
+      "Rántott hús",
+      "Pörkölt"
+    ],
+    [
+      "Fagyi",
+      "Jégkrém"
+    ],
+    [
+      "Túrós csusza",
+      "Káposztás tészta"
+    ],
+    [
+      "Kutya",
+      "Farkas"
+    ],
+    [
+      "Macska",
+      "Tigris"
+    ],
+    [
+      "Szék",
+      "Fotel"
+    ],
+    [
+      "Ablak",
+      "Ajtó"
+    ],
+    [
+      "Toll",
+      "Ceruza"
+    ],
+    [
+      "Hegység",
+      "Vulkán"
+    ],
+    [
+      "Esernyő",
+      "Esőkabát"
+    ],
+    [
+      "Szemüveg",
+      "Napszemüveg"
+    ],
+    [
+      "Pálinka",
+      "Whisky"
+    ],
+    [
+      "Kolbász",
+      "Virsli"
+    ],
+    [
+      "Húsleves",
+      "Gulyásleves"
+    ],
+    [
+      "Kenyér",
+      "Zsemle"
+    ],
+    [
+      "Zongora",
+      "Harmonika"
+    ],
+    [
+      "Foci",
+      "Kézilabda"
+    ],
+    [
+      "Úszás",
+      "Búvárkodás"
+    ],
+    [
+      "Koncert",
+      "Fesztivál"
+    ],
+    [
+      "Kocsma",
+      "Bár"
+    ],
+    [
+      "Könyv",
+      "Képregény"
+    ],
+    [
+      "Óra",
+      "Iránymutató iránytű"
+    ],
+    [
+      "Repülő",
+      "Helikopter"
+    ],
+    [
+      "Hajó",
+      "Tengeralattjáró"
+    ],
+    [
+      "Függöny",
+      "Redőny"
+    ],
+    [
+      "Kád",
+      "Zuhanyzó"
+    ],
+    [
+      "Fogkefe",
+      "Fogselyem"
+    ],
+    [
+      "Hógolyó",
+      "Jégcsap"
+    ],
+    [
+      "Sátor",
+      "Lakókocsi"
+    ],
+    [
+      "Király",
+      "Elnök"
+    ],
+    [
+      "Bűvész",
+      "Bohóc"
+    ]
+  ],
+  "headsUpDecks": [
+    {
+      "id": "vegyes",
+      "title": "Magyar bulipakli",
+      "cards": [
+        "Sajtos-tejfölös lángos",
+        "4-6-os villamos",
+        "Rubik-kocka",
+        "Balatoni komp",
+        "Kovászos uborka",
+        "Lánchíd",
+        "Mákos guba",
+        "Kürtőskalács",
+        "Szódásüveg",
+        "Gulyásleves",
+        "Téliszalámi",
+        "Fesztivál karszalag",
+        "Nagymama kredence",
+        "Vasárnapi rántott hús",
+        "Hekk papírtálcán",
+        "BKK ellenőr",
+        "Pálinkafőző",
+        "Csalamádé",
+        "Sámli",
+        "Kockás abrosz",
+        "Vízibicikli",
+        "Hóember a Balatonon",
+        "Piros Arany",
+        "Túró Rudi",
+        "Kakasnyalóka",
+        "Fekete vonat",
+        "Búcsúi dodzsem",
+        "Szúnyogriasztó"
+      ]
+    },
+    {
+      "id": "helyzetek",
+      "title": "Kínos és vicces helyzetek",
+      "cards": [
+        "Kiszakadt nadrág",
+        "Belerúgni a kislábujjaddal az ágyba",
+        "Rossz embernek integetni",
+        "Elfelejteni valaki nevét",
+        "Hangos korgó gyomor csendben",
+        "Félrenyelni a vizet",
+        "Bezárni magad a lakásból",
+        "Rossz irányba felszállni a buszra",
+        "Elaludni a metrón",
+        "Véletlenül lájkolni egy 5 éves fotót",
+        "Becsapódó liftajtóba futni",
+        "Pincérnek „neked is”-t mondani",
+        "Kifogyott a vécépapír",
+        "Szemüveget keresni a fejeden",
+        "Kávét borítani a fehér ingre",
+        "Kínos búcsúölelés",
+        "Hamisan énekelni fülhallgatóval",
+        "Elfelejteni a PIN-kódot a kasszánál",
+        "Lemerült telefon 1%-on",
+        "Kipukkadt gumimatrac",
+        "Túl erős fokhagyma első randin",
+        "Tüsszenteni teli szájjal",
+        "Rossz csoportba küldött üzenet",
+        "Megcsúszni a jégen"
+      ]
+    },
+    {
+      "id": "allatok",
+      "title": "Állatok (mutogatáshoz is!)",
+      "cards": [
+        "Flamingó",
+        "Kenguru",
+        "Pingvin",
+        "Lajhár",
+        "Polip",
+        "Zsiráf",
+        "Mosómedve",
+        "Sündisznó",
+        "Krokodil",
+        "Páva",
+        "Denevér",
+        "Kaméleon",
+        "Gorilla",
+        "Kacsacsőrű emlős",
+        "Strucc",
+        "Medúza",
+        "Vaddisznó",
+        "Bálna",
+        "Puli kutya",
+        "Gólya",
+        "Vakond",
+        "T-Rex",
+        "Szúnyog",
+        "Rák",
+        "Sirály",
+        "Bárány"
+      ]
+    },
+    {
+      "id": "targyak",
+      "title": "Hétköznapi tárgyak",
+      "cards": [
+        "Kávéfőző",
+        "Porszívó",
+        "Hajszárító",
+        "Dugóhúzó",
+        "Kenyérpirító",
+        "Fokhagymanyomó",
+        "Öngyújtó",
+        "Esernyő",
+        "Szemeteslapát",
+        "Mérőszalag",
+        "Füldugó",
+        "Powerbank",
+        "Krumplihámozó",
+        "Sodrófa",
+        "Hűtőmágnes",
+        "Csipesz",
+        "Láthatósági mellény",
+        "Nyakpárna",
+        "Termosz",
+        "Fakanál",
+        "Bikakábel",
+        "Vállfa",
+        "Cipőkanál",
+        "Reszelő"
+      ]
+    },
+    {
+      "id": "hiressegek",
+      "title": "Hírességek és karakterek",
+      "cards": [
+        "Puskás Ferenc",
+        "Petőfi Sándor",
+        "Hofi Géza",
+        "Bud Spencer",
+        "Shrek",
+        "Darth Vader",
+        "Harry Potter",
+        "Sherlock Holmes",
+        "Drakula",
+        "Kleopátra",
+        "Albert Einstein",
+        "Freddie Mercury",
+        "Batman",
+        "Pókember",
+        "Jack Sparrow",
+        "Mario",
+        "James Bond",
+        "Mátyás király",
+        "Kossuth Lajos",
+        "Barbie",
+        "Gollam",
+        "Indiana Jones",
+        "Mr. Bean",
+        "Szauron"
+      ]
+    },
+    {
+      "id": "etelek",
+      "title": "Ételek és italok",
+      "cards": [
+        "Töltött káposzta",
+        "Somlói galuska",
+        "Pörkölt nokedlivel",
+        "Fröccs",
+        "Kakaós csiga",
+        "Paprikás krumpli",
+        "Krémes",
+        "Halászlé",
+        "Sztrapacska",
+        "Sajtos pogácsa",
+        "Lecsó",
+        "Töltött paprika",
+        "Kürtőskalács",
+        "Bejgli",
+        "Palacsinta",
+        "Madártej",
+        "Pálinka",
+        "Tiramisu",
+        "Sushi",
+        "Gyros tál",
+        "Melegszendvics",
+        "Zserbó",
+        "Forralt bor",
+        "Bundás kenyér"
+      ]
+    }
+  ],
+  "quiplashPrompts": [
+    "A legrosszabb dolog, amit egy pilóta mondhat a hangosbemondóba felszállás előtt:",
+    "Miért tiltottak ki téged végleg az IKEA-ból?",
+    "Egy új, teljesen felesleges magyar nemzeti ünnep neve:",
+    "Mit súg a fülébe a pincér, amikor kihozza a gyanúsan olcsó napi menüt?",
+    "A legrosszabb szöveg, amit egy sírkőre lehet vésni:",
+    "Mi az a titkos összetevő, amit a nagyi valójában a húslevesbe tesz?",
+    "Egy borzalmas ötlet első randira:",
+    "Mivel magyarázod meg a főnöködnek, hogy kedden délután részegen érkeztél?",
+    "Egy szuperhős, akinek a szuperereje teljesen haszontalan:",
+    "A legrosszabb dolog, amit a fogorvos mondhat, miközben a szádban turkál:",
+    "Mi szerepelne egy magyar horrorfilm címében?",
+    "Egy bocsánatkérő üzenet, ami csak ront a helyzeten:",
+    "Mit gondol valójában a macskád, amikor este tízkor mereven bámul téged?",
+    "A legkínosabb dolog, ami kieshet a táskádból a reptéri ellenőrzésen:",
+    "Egy új olimpiai sportág, amiben biztosan aranyérmes lennél:",
+    "Miért állt meg hirtelen a 4-6-os villamos a Margit híd közepén?",
+    "A legrosszabb ajándék egy ötvenedik házassági évfordulóra:",
+    "Egy Tinder-bemutatkozás, amire garantáltan mindenki balra húz:",
+    "Mit kiabál egy részeg szellem, amikor elrontja a kísértést?",
+    "Egy betiltott energiaital neve és íze:",
+    "Mit mondanál az űrlényeknek, ha téged kérnének meg, hogy mutasd be az emberiséget?",
+    "A legrosszabb tanács, amit egy esküvői beszédben el lehet mondani:",
+    "Egy étterem neve, ahová biztosan nem mennél be:",
+    "Mi a valódi oka annak, hogy a dinoszauruszok kihaltak?",
+    "Egy figyelmeztető tábla szövege, aminek nagyon furcsa előzménye lehet:",
+    "A legrosszabb jelszó, amit valaki hangosan bemondhat a bankban:",
+    "Mi történik valójában a zoknik párjával a mosógépben?",
+    "Egy új magyar valóságshow koncepciója:",
+    "Mit találna egy régész ezer év múlva a te szobádban?",
+    "A legrosszabb kifogás, ha lebuktál a gyorshajtással:"
+  ],
+  "brokenPhoneIdeas": [
+    "Egy részeg galamb eltéved a metróban",
+    "A nagyi deszkázik a Balaton-parton",
+    "Két krumpli verekedik a fazékban",
+    "Vámpír leég a strandon",
+    "Robotporszívó elrabol egy macskát",
+    "Középkori lovag lángost eszik",
+    "Ufó leparkol a panelház tetején",
+    "Pingvin sörözik a kocsmában",
+    "A Télapó elakad a kéményben",
+    "Medve biciklizik a körúton",
+    "Cápa úszógumival az uszodában",
+    "Sündisznó randizik egy lufival",
+    "Csontváz pizzát rendel hajnali kettőkor",
+    "Zsiráf beveri a fejét az ajtófélfába",
+    "Polip sakkozik saját magával",
+    "Kaktusz fagyit nyal a sivatagban"
+  ],
+  "fishbowlFallbackSlips": [
+    "Sajtos-tejfölös lángos",
+    "Puskás Öcsi",
+    "4-6-os villamos",
+    "Shrek",
+    "Kovászos uborka",
+    "Darth Vader",
+    "Rubik-kocka",
+    "BKK ellenőr",
+    "Télapó",
+    "Flamingó",
+    "Pálinkafőzés",
+    "Harry Potter",
+    "Lánchíd",
+    "Kaktusz",
+    "Freddie Mercury",
+    "Túró Rudi",
+    "Vízibicikli",
+    "Zombi",
+    "Kenyérpirító",
+    "Pókember"
   ]
 }

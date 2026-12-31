@@ -208,6 +208,96 @@ function renderGameStage(s) {
     `;
   }
 
+  if (s.gameId === 'most-likely') {
+    return `
+      <div class="card accent-top">
+        <div class="kicker">KI A LEGVALÓSZÍNŰBB? · KÖR ${gs.round} / ${gs.totalRounds}</div>
+        <h1>${esc(gs.prompt)}</h1>
+        ${
+          gs.summary
+            ? `<div class="shot-callout"><strong>${gs.summary.isTie ? 'DÖNTETLEN!' : 'FELES!'}</strong> ${esc((gs.summary.drinkers || []).map((id) => findPlayer(s.players, id).name).join(', '))}</div>`
+            : `<p class="muted">Szavazatok: ${gs.voteCount} / ${gs.expectedCount}</p>`
+        }
+      </div>
+    `;
+  }
+
+  if (s.gameId === 'drinktionary') {
+    return `
+      <div class="card accent-top">
+        <div class="kicker">KAMUSZÓTÁR · KÖR ${gs.round} / ${gs.totalRounds}</div>
+        <h1>${esc(gs.word)}</h1>
+        ${
+          gs.publicOptions
+            ? `<div class="stack-sm">${gs.publicOptions.map((o) => `<div class="plaque-btn">${esc(o.text)}</div>`).join('')}</div>`
+            : gs.summary
+            ? `<div class="card soft-accent" style="box-shadow:none"><div class="kicker">IGAZI JELENTÉS</div><h2>${esc(gs.summary.realDef)}</h2></div>`
+            : `<p class="muted">Kamu jelentések: ${gs.fakeCount} / ${gs.expectedCount}</p>`
+        }
+      </div>
+    `;
+  }
+
+  if (s.gameId === 'impostor') {
+    return `
+      <div class="card accent-top">
+        <div class="kicker">IMPOSZTOR · KÖR ${gs.round} / ${gs.totalRounds}</div>
+        ${
+          gs.summary
+            ? `<h1>${gs.summary.sniped ? 'Az Imposztor lebukott!' : 'Az Imposztor megúszta!'}</h1><p class="muted">Civilek: <strong>${esc(gs.summary.civilWord)}</strong> · Imposztor: <strong>${esc(gs.summary.impostorWord)}</strong></p>`
+            : `<div class="clue-feed">${(gs.clues || []).map((c) => `<div class="clue-item"><strong>${esc(findPlayer(s.players, c.playerId).name)}</strong><span class="clue-word">„${esc(c.text)}”</span></div>`).join('') || '<p class="muted">Nyomok gyűjtése folyamatban…</p>'}</div>`
+        }
+      </div>
+    `;
+  }
+
+  if (s.gameId === 'broken-phone') {
+    return `
+      <div class="card accent-top">
+        <div class="kicker">TÖRÖTT TELEFON</div>
+        ${
+          gs.phase === 'step'
+            ? `<h1>Lépés ${gs.stepIndex + 1} / ${gs.totalSteps}</h1><p class="muted">${gs.submittedCount} / ${gs.expectedCount} fő végzett.</p>`
+            : `<div class="stack">${(gs.currentChain?.entries || []).map((e) => e.type === 'draw' && e.content ? `<img class="artwork-img" style="max-height:240px" src="${e.content}">` : `<div class="plaque-btn">„${esc(e.content || '')}”</div>`).join('')}</div>`
+        }
+      </div>
+    `;
+  }
+
+  if (s.gameId === 'heads-up') {
+    return `
+      <div class="card accent-top">
+        <div class="kicker">HOMLOKRA! · ${esc(findPlayer(s.players, gs.activePlayerId).name)}</div>
+        ${gs.currentCard ? `<div class="forehead-word">${esc(gs.currentCard)}</div>` : `<h1>Készüljetek a 60 másodperces menetre!</h1>`}
+      </div>
+    `;
+  }
+
+  if (s.gameId === 'fishbowl') {
+    return `
+      <div class="card accent-top">
+        <div class="kicker">KALAPJÁTÉK · ${esc(gs.roundTitle)}</div>
+        <div class="row-between"><h2>Cinóber: ${gs.teamScores.red}</h2><h2>Kobalt: ${gs.teamScores.blue}</h2></div>
+        <p class="muted">${esc(gs.roundDesc)} · Kalapban: ${gs.bowlRemaining} cetli</p>
+      </div>
+    `;
+  }
+
+  if (s.gameId === 'quiplash') {
+    return `
+      <div class="card accent-top">
+        <div class="kicker">CSATTANÓ · PÁRBAJ ${gs.battleIndex + 1} / ${gs.totalBattles}</div>
+        ${
+          gs.currentBattle
+            ? `<h2>${esc(gs.currentBattle.prompt)}</h2><div class="btn-row"><div class="plaque-btn">„${esc(gs.currentBattle.answerA)}”</div><div class="plaque-btn">„${esc(gs.currentBattle.answerB)}”</div></div>`
+            : gs.summary
+            ? `<h2>${esc(gs.summary.prompt)}</h2><p class="muted">„${esc(gs.summary.answerA)}” (${gs.summary.votersA.length}) vs. „${esc(gs.summary.answerB)}” (${gs.summary.votersB.length})</p>`
+            : `<h1>Poénok írása…</h1><p class="muted">${gs.doneWritersCount} / ${gs.expectedWriters} játékos kész</p>`
+        }
+      </div>
+    `;
+  }
+
   return '';
 }
 

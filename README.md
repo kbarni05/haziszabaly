@@ -2,12 +2,19 @@
 
 Négy kézzel megtervezett, 100%-ban magyar nyelvű társasjáték egy asztal köré — **Android APK-ként (beépített szerverrel és GitHub Auto-Updaterrel)**, valamint böngészőből **Android és iOS (iPhone)** telefonokra is, telepítés és internet nélkül, ugyanazon a Wi-Fi-n vagy telefonos hotspoton.
 
-## A 4 beépített játék
+## A 11 beépített magyar játék (+ Buli / Feles mód kapcsoló)
 
 1. **Fedősztori** *(3–10 fő · Blöff és lebuktatás)* — 18 db 4×4-es magyar témakártya, egyszavas nyomok, vita, szavazás és *Utolsó esély* tipp.
-2. **Ráhangoló** *(2–10 fő · Spektrum és asszociáció)* — 50 éles magyar spektrumpár, tapintható félkörös SVG tárcsa és egyidejű leleplezés.
-3. **Hamisítvány** *(3–10 fő · Rajzolás és cím-szabotázs)* — 60 abszurd rajzfeladat, risográf érintéses rajzvászon, kamucím-írás és galéria-szavazás.
-4. **Nyomás alatt** *(2–10 fő · Belső óra, idegharc és becslés)* — Vakon megállítandó stopper, élő idegharc-szorzó és 36 ellenőrzött becslési tény *Dupla vagy semmi* téttel.
+2. **Imposztor** *(3–10 fő · Undercover)* — 50 közeli magyar szópár: az Imposztor kicsit más szót kap, és körben 1-szavas nyomokból kell kiszúrni.
+3. **Ki a legvalószínűbb?** *(3–10 fő · Vak szavazás)* — 55 csípős kérdés: egyszerre fordulnak fel a szavazatok; a nyertes (vagy döntetlennél a rájuk szavazók!) iszik egy felest.
+4. **Kamuszótár** *(3–10 fő · Drinktionary / Balderdash)* — 40 valódi ritka magyar szó: írj kamu jelentést, rossz tipp = feles, átvert játékos = kiosztott feles!
+5. **Törött telefon** *(3–10 fő · Telestrations / Gartic Phone)* — Írás → rajzolás → tippelés lánc a telefonokon, végén lánc-mozi és láncbontó feles-szavazás.
+6. **Csattanó** *(3–10 fő · Poénpárbaj / Quiplash)* — 1v1 poénpárbajok magyar felvetésekre; a 0 szavazatos bukott poén teljes felesbe kerül!
+7. **Homlokra!** *(2–10 fő · Heads Up!)* — 6 magyar pakli, 60 mp-es homlokos körülírás/mutogatás: passz = 1 korty, legkisebb pontszám = feles!
+8. **Kalapjáték** *(2–10 fő · Celebrity / Fishbowl)* — Mindenki 3 cetlit dob a kalapba; 3 forduló (szabad körülírás → 1 szó → néma mutogatás), vesztes csapat iszik!
+9. **Ráhangoló** *(2–10 fő · Spektrum / Wavelength)* — 50 magyar spektrumpár és tapintható félkörös tárcsa.
+10. **Hamisítvány** *(3–10 fő · Rajz és cím-szabotázs)* — 60 abszurd rajzfeladat, risográf rajzvászon, kamucím-írás és szavazás.
+11. **Nyomás alatt** *(2–10 fő · Belső óra, idegharc és becslés)* — Vakon megállítandó stopper, élő idegharc-szorzó és 36 ellenőrzött becslési tény *Dupla vagy semmi* téttel.
 
 ## Android APK használata (PC nélkül!)
 

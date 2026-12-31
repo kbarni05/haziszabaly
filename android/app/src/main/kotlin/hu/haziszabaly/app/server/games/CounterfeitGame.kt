@@ -22,6 +22,7 @@ class CounterfeitGame(
             maxPlayers = 10,
             recommended = "3–10 fő",
             accent = "forest",
+            shotsRule = "Ha bedőlsz valaki kamucímének, iszol egy kortyot — ha a művész rajzát senki sem ismeri fel, a művész iszik egy felest!",
             rules = listOf(
                 "Mindenki egyszerre kap egy titkos rajzfeladatot, és 60 másodperc alatt megrajzolja az ujjával.",
                 "Ezután kiállítjuk a műveket: a művész kivételével mindenki ír hozzá egy meggyőző kamucímet.",

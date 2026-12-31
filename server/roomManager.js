@@ -3,9 +3,23 @@ import * as coverStory from './games/coverStory.js';
 import * as dialIn from './games/dialIn.js';
 import * as counterfeit from './games/counterfeit.js';
 import * as underPressure from './games/underPressure.js';
+import * as brokenPhone from './games/brokenPhone.js';
+import * as mostLikely from './games/mostLikely.js';
+import * as drinktionary from './games/drinktionary.js';
+import * as impostor from './games/impostor.js';
+import * as headsUp from './games/headsUp.js';
+import * as fishbowl from './games/fishbowl.js';
+import * as quiplash from './games/quiplash.js';
 
 export const GAME_REGISTRY = {
   'cover-story': coverStory,
+  'impostor': impostor,
+  'most-likely': mostLikely,
+  'drinktionary': drinktionary,
+  'broken-phone': brokenPhone,
+  'quiplash': quiplash,
+  'heads-up': headsUp,
+  'fishbowl': fishbowl,
   'dial-in': dialIn,
   'counterfeit': counterfeit,
   'under-pressure': underPressure
@@ -57,6 +71,7 @@ export class RoomManager {
       tokens: new Map(), // token -> playerId
       hostDisplays: new Set(), // ws connections watching /host
       selectedGameId: 'cover-story',
+      shotsMode: true,
       game: null,
       gameId: null,
       gameMeta: null,
@@ -274,6 +289,15 @@ export class RoomManager {
     return { ok: true };
   }
 
+  toggleShotsMode(room, playerId, enabled) {
+    const player = room.players.get(playerId);
+    if (!player || !player.isHost) return { ok: false, error: 'Csak a házigazda kapcsolhatja a Buli / Feles módot.' };
+    room.shotsMode = typeof enabled === 'boolean' ? enabled : !room.shotsMode;
+    room.lastActivity = Date.now();
+    this.broadcastRoom(room);
+    return { ok: true };
+  }
+
   startGame(room, playerId, options = {}) {
     const player = room.players.get(playerId);
     if (!player || !player.isHost) {
@@ -383,6 +407,7 @@ export class RoomManager {
       type: 'state',
       roomCode: room.code,
       selectedGameId: room.selectedGameId,
+      shotsMode: room.shotsMode,
       gameId: room.gameId,
       gameMeta: room.gameMeta,
       games: GAME_LIST,
@@ -420,6 +445,7 @@ export class RoomManager {
       type: 'host_state',
       roomCode: room.code,
       selectedGameId: room.selectedGameId,
+      shotsMode: room.shotsMode,
       gameId: room.gameId,
       gameMeta: room.gameMeta,
       games: GAME_LIST,

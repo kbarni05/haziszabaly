@@ -9,6 +9,7 @@ export const meta = {
   maxPlayers: 10,
   recommended: '2–10 fő',
   accent: 'ochre',
+  shotsRule: 'Idegharcban aki eldurran, iszik 1 felest! Belső órában és becslésben az utolsó helyezett iszik egy kortyot!',
   rules: [
     'Belső óra: Indítsd el a stoppert, ami 2 mp után eltűnik — állítsd meg vakon a célidőnél!',
     'Idegharc: Valós időben nő a nyeremény a telefonodon. Szállj ki, mielőtt eldurran!',

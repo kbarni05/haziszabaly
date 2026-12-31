@@ -3,6 +3,7 @@ import { sound } from './sound.js';
 import { renderStampSvg, STAMP_SHAPES, STAMP_COLORS } from './stamps.js';
 import { mountDrawingCanvas } from './canvas.js';
 import { renderDialSvg, bindInteractiveDial } from './dial.js';
+import { computeExtraViewKey, patchExtraView, renderExtraGame, shotBanner } from './partyViews.js';
 
 const appEl = document.getElementById('app');
 const toastRoot = document.getElementById('toast-root');
@@ -218,7 +219,7 @@ function ensureTimerLoop() {
     fillEl.classList.toggle('urgent', secs <= 8);
     numEl.textContent = `${secs} mp`;
 
-    // Auto-submit Counterfeit drawing 1.5s before deadline so artwork isn't lost!
+    // Auto-submit Counterfeit or Broken Phone drawing 1.5s before deadline so artwork isn't lost!
     if (
       ui.state?.gameId === 'counterfeit' &&
       ui.state?.gameState?.phase === 'draw' &&
@@ -229,6 +230,18 @@ function ensureTimerLoop() {
     ) {
       ui.canvasAutoSubmitted = true;
       sendAction('submit_drawing', { imageData: ui.canvasApi.exportDataUrl() });
+    }
+    if (
+      ui.state?.gameId === 'broken-phone' &&
+      ui.state?.gameState?.phase === 'step' &&
+      ui.state?.gameState?.stepMode === 'draw' &&
+      !ui.state?.gameState?.hasSubmitted &&
+      !ui.canvasAutoSubmitted &&
+      ui.canvasApi &&
+      leftMs <= 1600
+    ) {
+      ui.canvasAutoSubmitted = true;
+      sendAction('submit_step', { imageData: ui.canvasApi.exportDataUrl() });
     }
   }, 250);
 }
@@ -278,6 +291,8 @@ function computeViewKey() {
         : 'input';
     return `up:${gs.round}:${gs.mode}:${gs.phase}:${sub}`;
   }
+  const extraKey = computeExtraViewKey(s);
+  if (extraKey) return extraKey;
   return 'unknown';
 }
 
@@ -323,6 +338,18 @@ function render() {
   else if (s.gameId === 'dial-in') renderDialIn();
   else if (s.gameId === 'counterfeit') renderCounterfeit();
   else if (s.gameId === 'under-pressure') renderUnderPressure();
+  else {
+    renderExtraGame(appEl, s, ui, {
+      esc,
+      findPlayer,
+      renderTopbar,
+      bindTopbar,
+      renderTimerStrip,
+      sendAction,
+      sound,
+      renderClueFeed
+    });
+  }
 }
 
 function patchCurrentView() {
@@ -346,7 +373,17 @@ function patchCurrentView() {
       rulesEl.innerHTML = renderSelectedGameDetails(selectedMeta, s);
       bindLobbyStartControls();
     }
+    const shotsBar = appEl.querySelector('[data-shots-bar]');
+    if (shotsBar) {
+      shotsBar.classList.toggle('on', Boolean(s.shotsMode));
+      const st = shotsBar.querySelector('[data-shots-status]');
+      if (st) st.textContent = s.shotsMode ? 'BEKAPCSOLVA' : 'KIKAPCSOLVA';
+    }
     bindKickButtons();
+    return;
+  }
+
+  if (patchExtraView(appEl, s, { esc, findPlayer, renderClueFeed })) {
     return;
   }
 
@@ -543,7 +580,7 @@ function renderLanding() {
         </div>
         ${renderStampSvg({ shape: profile.shape, hex: activeHex }, 'lg')}
       </div>
-      <p class="muted">Négy kézzel összerakott társasjáték egy asztal köré — telefonról, telepítés nélkül, azonos Wi-Fi-n.</p>
+      <p class="muted">11 kézzel összerakott magyar társasjáték egy asztal köré — telefonról, telepítés nélkül, azonos Wi-Fi-n.</p>
     </div>
 
     <div class="card">
@@ -726,6 +763,7 @@ function renderSelectedGameDetails(meta, s) {
     <ul class="rules-list">
       ${meta.rules.map((r) => `<li>${esc(r)}</li>`).join('')}
     </ul>
+    ${s.shotsMode && meta.shotsRule ? shotBanner(true, 'BULI / FELES MÓD', esc(meta.shotsRule)) : ''}
     ${
       s.me.isHost
         ? `
@@ -809,7 +847,18 @@ function renderLobby() {
     </div>
 
     <div class="card">
-      <div class="kicker">VÁLASSZ JÁTÉKOT</div>
+      <div class="shots-toggle-bar ${s.shotsMode ? 'on' : ''}" data-shots-bar>
+        <div>
+          <strong>Buli / Feles mód</strong>
+          <div class="faint">Ivós büntetések és feles-szabályok mutatása</div>
+        </div>
+        ${
+          s.me.isHost
+            ? `<button type="button" class="btn btn-sm ${s.shotsMode ? 'btn-primary' : 'btn-paper'}" data-toggle-shots data-shots-status>${s.shotsMode ? 'BEKAPCSOLVA' : 'KIKAPCSOLVA'}</button>`
+            : `<span class="pill ${s.shotsMode ? 'accent' : ''}" data-shots-status>${s.shotsMode ? 'BEKAPCSOLVA' : 'KIKAPCSOLVA'}</span>`
+        }
+      </div>
+      <div class="kicker">VÁLASSZ JÁTÉKOT (${s.games.length} JÁTÉK)</div>
       <div class="game-deck">
         ${s.games
           .map(
@@ -856,6 +905,10 @@ function renderLobby() {
         sound.click();
         net.send({ type: 'select_game', gameId: btn.dataset.gamePick });
       });
+    });
+    appEl.querySelector('[data-toggle-shots]')?.addEventListener('click', () => {
+      sound.click();
+      net.send({ type: 'toggle_shots' });
     });
   }
 }
@@ -1828,8 +1881,25 @@ function renderUnderPressure() {
 
 function renderGameOver() {
   const s = ui.state;
+  const gs = s.gameState || {};
   const sorted = [...s.players].sort((a, b) => b.score - a.score);
   const champ = sorted[0];
+
+  let extraShotBanner = '';
+  if (s.shotsMode) {
+    if (s.gameId === 'heads-up' && gs.lowestPlayerIds?.length) {
+      const names = gs.lowestPlayerIds.map((id) => findPlayer(s.players, id).name).join(', ');
+      extraShotBanner = shotBanner(true, 'HOMLOKRA! VÉGEREDMÉNY', `A legkevesebb pontot szerezte: ${esc(names)} — igyon egy felest!`);
+    } else if (s.gameId === 'fishbowl') {
+      const loserMsg =
+        gs.losingTeam === 'red'
+          ? `A Cinóber csapat alulmaradt (${gs.teamScores.red} – ${gs.teamScores.blue}) — a Cinóber csapat minden tagja iszik egy felest!`
+          : gs.losingTeam === 'blue'
+          ? `A Kobalt csapat alulmaradt (${gs.teamScores.blue} – ${gs.teamScores.red}) — a Kobalt csapat minden tagja iszik egy felest!`
+          : `Döntetlen (${gs.teamScores.red} – ${gs.teamScores.blue}) — mindkét csapat koccintson egyet!`;
+      extraShotBanner = shotBanner(true, 'KALAPJÁTÉK VÉGEREDMÉNY', esc(loserMsg));
+    }
+  }
 
   appEl.innerHTML = `
     ${renderTopbar('Végeredmény')}
@@ -1839,6 +1909,7 @@ function renderGameOver() {
       <h1>${champ ? `${esc(champ.name)} vezet!` : 'Vége a menetnek'}</h1>
       <p class="muted">${champ ? `${champ.score} összpontszámmal az asztal élén.` : ''}</p>
     </div>
+    ${extraShotBanner}
 
     <div class="card">
       <div class="kicker">ÖSSZESÍTETT TABELLA</div>

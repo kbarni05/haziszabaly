@@ -1105,3 +1105,72 @@ p { margin: 0; }
   font-size: 0.88rem;
   color: var(--ink-soft);
 }
+
+/* ---- Shots Mode & New Party Game Components ---- */
+
+.shot-callout {
+  background: var(--vermilion-soft);
+  border: 2px solid var(--vermilion);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.shot-text {
+  font-weight: 800;
+  font-size: 0.94rem;
+  color: var(--ink);
+}
+
+.shots-toggle-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-md);
+}
+
+.shots-toggle-bar.on {
+  background: var(--vermilion-soft);
+  border-color: var(--vermilion);
+}
+
+.forehead-word {
+  font-family: var(--font-display);
+  font-size: 2.35rem;
+  font-weight: 900;
+  line-height: 1.12;
+  text-align: center;
+  padding: 26px 14px;
+  background: #FFFDF7;
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  border-radius: var(--radius-lg);
+  word-break: break-word;
+}
+
+.chain-link {
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-md);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.chain-quote {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.15rem;
+}
+
+.icon-btn.picked-pill {
+  background: var(--vermilion);
+  color: #FFFDF7;
+}

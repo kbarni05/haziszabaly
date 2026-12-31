@@ -188,6 +188,12 @@ wss.on('connection', (ws) => {
       return;
     }
 
+    if (type === 'toggle_shots') {
+      const res = rooms.toggleShotsMode(room, ws._playerId, msg.enabled);
+      if (!res.ok) send(ws, { type: 'error', message: res.error });
+      return;
+    }
+
     if (type === 'start_game') {
       const res = rooms.startGame(room, ws._playerId, msg.options || {});
       if (!res.ok) send(ws, { type: 'error', message: res.error });

@@ -25,6 +25,7 @@ class CoverStoryGame(
             maxPlayers = 10,
             recommended = "3–10 fő",
             accent = "vermilion",
+            shotsRule = "Ha a Beépült elbukik, iszik egy felest! Ha megússza vagy ellopja a kört, minden Beavatott iszik egy kortyot!",
             rules = listOf(
                 "Mindenki látja a 4×4-es táblát, de csak a Beavatottak tudják, melyik a titkos mező.",
                 "Sorban mindenki mond egyetlen rövid nyomot. Ne légy túl egyértelmű, de ne is tűnj gyanúsnak!",

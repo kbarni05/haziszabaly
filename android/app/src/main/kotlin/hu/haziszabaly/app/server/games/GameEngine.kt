@@ -12,7 +12,8 @@ data class GameMeta(
     val maxPlayers: Int,
     val recommended: String,
     val accent: String,
-    val rules: List<String>
+    val rules: List<String>,
+    val shotsRule: String = ""
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("id", id)
@@ -23,6 +24,7 @@ data class GameMeta(
         put("maxPlayers", maxPlayers)
         put("recommended", recommended)
         put("accent", accent)
+        put("shotsRule", shotsRule)
         put("rules", JSONArray(rules))
     }
 }
