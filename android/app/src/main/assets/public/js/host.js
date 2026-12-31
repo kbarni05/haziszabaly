@@ -105,6 +105,36 @@ function renderGameStage(s) {
     `;
   }
 
+  if (s.gameId === 'uno-no-mercy' || s.gameId === 'uno-flip' || s.gameId === 'uno-all-wild') {
+    const curP = findPlayer(s.players, gs.currentPlayerId);
+    const isDark = gs.side === 'dark';
+    return `
+      <div class="card accent-top ${isDark ? 'ink-invert' : ''}">
+        <div class="row-between">
+          <span class="kicker">${esc(s.gameMeta?.title || 'UNO')} ${gs.variant === 'flip' ? (isDark ? '· SÖTÉT OLDAL' : '· VILÁGOS OLDAL') : ''}</span>
+          <span class="pill accent">${gs.direction === 1 ? '↻ Óramutató' : '↺ Visszafelé'}</span>
+        </div>
+        <h2>${esc(gs.lastEvent)}</h2>
+        <div class="row" style="justify-content:center;gap:24px;padding:12px 0">
+          <div class="big-readout" style="min-width:120px;font-size:2.4rem">${esc(gs.topCard?.label || 'UNO')}</div>
+          <div class="stack-sm">
+            <div>Soron következő: <strong>${esc(curP.name)}</strong></div>
+            <div>Húzópakli: <strong class="mono">${gs.drawPileCount} lap</strong></div>
+            ${gs.pendingDraw > 0 ? `<span class="pill accent">HALMOZOTT: +${gs.pendingDraw} LAP!</span>` : ''}
+          </div>
+        </div>
+        <div class="uno-seats-strip">
+          ${(gs.seats || [])
+            .map((st) => {
+              const p = findPlayer(s.players, st.playerId);
+              return `<div class="uno-seat ${st.playerId === gs.currentPlayerId ? 'active-turn' : ''} ${st.eliminated ? 'eliminated' : ''}"><strong>${esc(p.name)}</strong> <span class="mono">${st.eliminated ? 'KIESETT' : st.cardCount + ' lap'}</span></div>`;
+            })
+            .join('')}
+        </div>
+      </div>
+    `;
+  }
+
   if (s.gameId === 'cover-story') {
     return `
       <div class="card accent-top">

@@ -10,8 +10,21 @@ import * as impostor from './games/impostor.js';
 import * as headsUp from './games/headsUp.js';
 import * as fishbowl from './games/fishbowl.js';
 import * as quiplash from './games/quiplash.js';
+import {
+  UNO_NO_MERCY_META,
+  UNO_FLIP_META,
+  UNO_ALL_WILD_META,
+  createUnoGame
+} from './games/unoEngine.js';
+
+const unoNoMercy = { meta: UNO_NO_MERCY_META, createGame: (r, o, h) => createUnoGame('no-mercy', r, o, h) };
+const unoFlip = { meta: UNO_FLIP_META, createGame: (r, o, h) => createUnoGame('flip', r, o, h) };
+const unoAllWild = { meta: UNO_ALL_WILD_META, createGame: (r, o, h) => createUnoGame('all-wild', r, o, h) };
 
 export const GAME_REGISTRY = {
+  'uno-no-mercy': unoNoMercy,
+  'uno-flip': unoFlip,
+  'uno-all-wild': unoAllWild,
   'cover-story': coverStory,
   'impostor': impostor,
   'most-likely': mostLikely,

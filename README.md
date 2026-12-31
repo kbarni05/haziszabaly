@@ -2,19 +2,25 @@
 
 Négy kézzel megtervezett, 100%-ban magyar nyelvű társasjáték egy asztal köré — **Android APK-ként (beépített szerverrel és GitHub Auto-Updaterrel)**, valamint böngészőből **Android és iOS (iPhone)** telefonokra is, telepítés és internet nélkül, ugyanazon a Wi-Fi-n vagy telefonos hotspoton.
 
-## A 11 beépített magyar játék (+ Buli / Feles mód kapcsoló)
+## A 14 beépített magyar játék (+ Buli / Feles mód kapcsoló & teljes szabálykönyv)
 
-1. **Fedősztori** *(3–10 fő · Blöff és lebuktatás)* — 18 db 4×4-es magyar témakártya, egyszavas nyomok, vita, szavazás és *Utolsó esély* tipp.
-2. **Imposztor** *(3–10 fő · Undercover)* — 50 közeli magyar szópár: az Imposztor kicsit más szót kap, és körben 1-szavas nyomokból kell kiszúrni.
-3. **Ki a legvalószínűbb?** *(3–10 fő · Vak szavazás)* — 55 csípős kérdés: egyszerre fordulnak fel a szavazatok; a nyertes (vagy döntetlennél a rájuk szavazók!) iszik egy felest.
-4. **Kamuszótár** *(3–10 fő · Drinktionary / Balderdash)* — 40 valódi ritka magyar szó: írj kamu jelentést, rossz tipp = feles, átvert játékos = kiosztott feles!
-5. **Törött telefon** *(3–10 fő · Telestrations / Gartic Phone)* — Írás → rajzolás → tippelés lánc a telefonokon, végén lánc-mozi és láncbontó feles-szavazás.
-6. **Csattanó** *(3–10 fő · Poénpárbaj / Quiplash)* — 1v1 poénpárbajok magyar felvetésekre; a 0 szavazatos bukott poén teljes felesbe kerül!
-7. **Homlokra!** *(2–10 fő · Heads Up!)* — 6 magyar pakli, 60 mp-es homlokos körülírás/mutogatás: passz = 1 korty, legkisebb pontszám = feles!
-8. **Kalapjáték** *(2–10 fő · Celebrity / Fishbowl)* — Mindenki 3 cetlit dob a kalapba; 3 forduló (szabad körülírás → 1 szó → néma mutogatás), vesztes csapat iszik!
-9. **Ráhangoló** *(2–10 fő · Spektrum / Wavelength)* — 50 magyar spektrumpár és tapintható félkörös tárcsa.
-10. **Hamisítvány** *(3–10 fő · Rajz és cím-szabotázs)* — 60 abszurd rajzfeladat, risográf rajzvászon, kamucím-írás és szavazás.
-11. **Nyomás alatt** *(2–10 fő · Belső óra, idegharc és becslés)* — Vakon megállítandó stopper, élő idegharc-szorzó és 36 ellenőrzött becslési tény *Dupla vagy semmi* téttel.
+### UNO Kártyajátékok (3 hivatalos variáns alapján)
+1. **UNO: Kegyelem nélkül** *(Show ’Em No Mercy · 2–10 fő)* — 25 lapos kiesés, halmozható `+2/+4/+6/+10` büntetések, 7-0 kézcsere, *Szín kidobása* és *Mindenki kimarad*.
+2. **UNO Flip!** *(Kétoldalas pakli · 2–10 fő)* — Világos és Sötét oldal 3D átfordulással, `+5`, *Mindenki kimarad* és *Joker Színhúzó*.
+3. **UNO: Csak Joker!** *(All Wild · 2–10 fő)* — Minden lap Joker, *Célzott +2*, *Dupla kimarad* és *Kötelező kézcsere*.
+
+### Blöff, Rajz, Poén & Buli játékok (11 játék)
+4. **Fedősztori** *(3–10 fő · Blöff és lebuktatás)* — 18 db 4×4-es magyar témakártya, egyszavas nyomok, vita, szavazás és *Utolsó esély* tipp.
+5. **Imposztor** *(3–10 fő · Undercover)* — 50 közeli magyar szópár: az Imposztor kicsit más szót kap, és körben 1-szavas nyomokból kell kiszúrni.
+6. **Ki a legvalószínűbb?** *(3–10 fő · Vak szavazás)* — 55 csípős kérdés: egyszerre fordulnak fel a szavazatok; a nyertes (vagy döntetlennél a rájuk szavazók!) iszik egy felest.
+7. **Kamuszótár** *(3–10 fő · Drinktionary / Balderdash)* — 40 valódi ritka magyar szó: írj kamu jelentést, rossz tipp = feles, átvert játékos = kiosztott feles!
+8. **Törött telefon** *(3–10 fő · Telestrations / Gartic Phone)* — Írás → rajzolás → tippelés lánc a telefonokon, végén lánc-mozi és láncbontó feles-szavazás.
+9. **Csattanó** *(3–10 fő · Poénpárbaj / Quiplash)* — 1v1 poénpárbajok magyar felvetésekre; a 0 szavazatos bukott poén teljes felesbe kerül!
+10. **Homlokra!** *(2–10 fő · Heads Up!)* — 6 magyar pakli, 60 mp-es homlokos körülírás/mutogatás: passz = 1 korty, legkisebb pontszám = feles!
+11. **Kalapjáték** *(2–10 fő · Celebrity / Fishbowl)* — Mindenki 3 cetlit dob a kalapba; 3 forduló (szabad körülírás → 1 szó → néma mutogatás), vesztes csapat iszik!
+12. **Ráhangoló** *(2–10 fő · Spektrum / Wavelength)* — 50 magyar spektrumpár és tapintható félkörös tárcsa.
+13. **Hamisítvány** *(3–10 fő · Rajz és cím-szabotázs)* — 60 abszurd rajzfeladat, risográf rajzvászon, kamucím-írás és szavazás.
+14. **Nyomás alatt** *(2–10 fő · Belső óra, idegharc és becslés)* — Vakon megállítandó stopper, élő idegharc-szorzó és 36 ellenőrzött becslési tény *Dupla vagy semmi* téttel.
 
 ## Android APK használata (PC nélkül!)
 

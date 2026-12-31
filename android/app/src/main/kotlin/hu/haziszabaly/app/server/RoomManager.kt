@@ -33,6 +33,9 @@ class RoomManager(private val content: GameContent) {
             Triple("ink", "#262320", "Szén")
         )
         val GAME_METAS = listOf(
+            UnoGameEngine.NO_MERCY_META,
+            UnoGameEngine.FLIP_META,
+            UnoGameEngine.ALL_WILD_META,
             CoverStoryGame.META,
             ImpostorGame.META,
             MostLikelyGame.META,
@@ -63,7 +66,7 @@ class RoomManager(private val content: GameContent) {
         val players = LinkedHashMap<String, Player>()
         val tokens = HashMap<String, String>()
         val hostDisplays = LinkedHashSet<ClientSocket>()
-        var selectedGameId = "cover-story"
+        var selectedGameId = "uno-no-mercy"
         var shotsMode = true
         var game: GameEngine? = null
         var gameId: String? = null
@@ -461,6 +464,9 @@ class RoomManager(private val content: GameContent) {
         }
 
         room.game = when (gameId) {
+            "uno-no-mercy" -> UnoGameEngine("no-mercy", helpers)
+            "uno-flip" -> UnoGameEngine("flip", helpers)
+            "uno-all-wild" -> UnoGameEngine("all-wild", helpers)
             "cover-story" -> CoverStoryGame(content, options, helpers)
             "impostor" -> ImpostorGame(content, options, helpers)
             "most-likely" -> MostLikelyGame(content, options, helpers)

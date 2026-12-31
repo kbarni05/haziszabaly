@@ -4,6 +4,9 @@ import { renderStampSvg, STAMP_SHAPES, STAMP_COLORS } from './stamps.js';
 import { mountDrawingCanvas } from './canvas.js';
 import { renderDialSvg, bindInteractiveDial } from './dial.js';
 import { computeExtraViewKey, patchExtraView, renderExtraGame, shotBanner } from './partyViews.js';
+import { RULEBOOKS, GAME_CATEGORIES } from './rulebooks.js';
+import { isUnoGame, renderUnoView, resetUnoUiState } from './unoView.js';
+import { launchConfetti } from './fx.js';
 
 const appEl = document.getElementById('app');
 const toastRoot = document.getElementById('toast-root');
@@ -16,7 +19,9 @@ const ui = {
   serverInfo: null,
   state: null, // Latest server room state
   landingTab: 'join', // 'join' | 'create'
+  lobbyCategory: 'all',
   showQrModal: false,
+  rulebookGameId: null,
   viewKey: null,
   // Local ephemeral interaction state
   dialValue: 50,
@@ -184,6 +189,7 @@ const net = new GameNet({
         ui.wagerDoubled = false;
         ui.localClockStartMs = null;
         ui.canvasAutoSubmitted = false;
+        if (msg.gameId !== prevGame) resetUnoUiState();
       }
 
       render();
@@ -261,9 +267,12 @@ function computeViewKey() {
   if (!ui.state) return `landing:${ui.landingTab}`;
   const s = ui.state;
   if (!s.gameId || !s.gameState) {
-    return `lobby:${s.roomCode}:${ui.showQrModal ? 'qr' : 'main'}`;
+    return `lobby:${s.roomCode}:${ui.showQrModal ? 'qr' : 'main'}:${ui.lobbyCategory}`;
   }
   const gs = s.gameState;
+  if (isUnoGame(s.gameId)) {
+    return `uno:${s.gameId}:${gs.phase}:${gs.eventSeq}:${gs.side}`;
+  }
   if (s.gameId === 'cover-story') {
     const turnKey = gs.phase === 'clues' ? (gs.currentTurnPlayerId === s.me.id ? 'myturn' : 'wait') : '';
     return `cs:${gs.round}:${gs.phase}:${turnKey}:${gs.isReady ? 1 : 0}`;
@@ -331,6 +340,18 @@ function render() {
 
   if (s.gameState.phase === 'game_over') {
     renderGameOver();
+    return;
+  }
+
+  if (isUnoGame(s.gameId)) {
+    renderUnoView(appEl, s, {
+      esc,
+      findPlayer,
+      renderTopbar,
+      bindTopbar,
+      sendAction,
+      sound
+    });
     return;
   }
 
@@ -466,6 +487,11 @@ function renderTopbar(titleOverride) {
         <span class="topbar-title">${esc(title)}</span>
       </div>
       <div class="topbar-actions">
+        ${
+          s.gameId
+            ? `<button type="button" class="icon-btn" data-open-rules="${esc(s.gameId)}" title="Játékszabályok">?</button>`
+            : ''
+        }
         <button type="button" class="icon-btn" data-toggle-mute title="Hang ki/be">
           ${sound.muted ? 'NÉMA' : 'HANG'}
         </button>
@@ -484,7 +510,81 @@ function renderTopbar(titleOverride) {
   `;
 }
 
+function openRulebookModal(gameId) {
+  const s = ui.state;
+  const meta = s?.games?.find((g) => g.id === gameId) || s?.gameMeta;
+  const rb = RULEBOOKS[gameId];
+  if (!meta || !rb) return;
+
+  document.getElementById('rulebook-modal-root')?.remove();
+  const wrap = document.createElement('div');
+  wrap.id = 'rulebook-modal-root';
+  wrap.className = 'modal-backdrop';
+  wrap.innerHTML = `
+    <div class="modal-sheet card accent-top">
+      <div class="row-between">
+        <div>
+          <div class="kicker">TELJES JÁTÉKSZABÁLY</div>
+          <h2>${esc(meta.title)}</h2>
+        </div>
+        <button type="button" class="icon-btn" id="rb-close-btn">✕</button>
+      </div>
+      <div class="pill" style="align-self:flex-start">${esc(meta.recommended)} · ${esc(meta.subtitle)}</div>
+      <div>
+        <div class="field-label">A JÁTÉK CÉLJA</div>
+        <p>${esc(rb.goal)}</p>
+      </div>
+      <div>
+        <div class="field-label">LÉPÉSRŐL LÉPÉSRE</div>
+        <ol class="rules-list">
+          ${rb.steps.map((st) => `<li>${esc(st)}</li>`).join('')}
+        </ol>
+      </div>
+      ${
+        rb.specials?.length
+          ? `
+        <div>
+          <div class="field-label">KÜLÖNLEGES LAPOK ÉS PONTOZÁS</div>
+          <div class="stack-sm">
+            ${rb.specials
+              .map(
+                ([name, desc]) => `
+              <div class="rule-special-item">
+                <strong>${esc(name)}</strong>
+                <span class="muted">${esc(desc)}</span>
+              </div>
+            `
+              )
+              .join('')}
+          </div>
+        </div>
+      `
+          : ''
+      }
+      ${meta.shotsRule ? shotBanner(true, 'BULI / FELES MÓD', esc(meta.shotsRule)) : ''}
+      <button type="button" class="btn btn-ink" id="rb-ok-btn">Értem, zárjuk be!</button>
+    </div>
+  `;
+  document.body.appendChild(wrap);
+  const close = () => {
+    sound.click();
+    wrap.remove();
+  };
+  wrap.querySelector('#rb-close-btn')?.addEventListener('click', close);
+  wrap.querySelector('#rb-ok-btn')?.addEventListener('click', close);
+  wrap.addEventListener('click', (ev) => {
+    if (ev.target === wrap) close();
+  });
+}
+
 function bindTopbar() {
+  const rulesBtn = appEl.querySelector('[data-open-rules]');
+  if (rulesBtn) {
+    rulesBtn.addEventListener('click', () => {
+      sound.click();
+      openRulebookModal(rulesBtn.dataset.openRules);
+    });
+  }
   const muteBtn = appEl.querySelector('[data-toggle-mute]');
   if (muteBtn) {
     muteBtn.addEventListener('click', () => {
@@ -580,7 +680,7 @@ function renderLanding() {
         </div>
         ${renderStampSvg({ shape: profile.shape, hex: activeHex }, 'lg')}
       </div>
-      <p class="muted">11 kézzel összerakott magyar társasjáték egy asztal köré — telefonról, telepítés nélkül, azonos Wi-Fi-n.</p>
+      <p class="muted">14 kézzel összerakott magyar társasjáték (3 UNO kártyajáték + 11 buli- és blöffjáték) egy asztal köré — telefonról, telepítés nélkül, azonos Wi-Fi-n.</p>
     </div>
 
     <div class="card">
@@ -758,8 +858,13 @@ function renderLanding() {
 function renderSelectedGameDetails(meta, s) {
   const activeCount = s.players.filter((p) => p.connected).length;
   const canStart = activeCount >= meta.minPlayers;
+  const rb = RULEBOOKS[meta.id];
   return `
-    <div class="kicker">SZABÁLYOK — ${esc(meta.title)}</div>
+    <div class="row-between">
+      <div class="kicker">SZABÁLYOK — ${esc(meta.title)}</div>
+      <button type="button" class="icon-btn" data-open-rules="${esc(meta.id)}">Teljes szabály</button>
+    </div>
+    ${rb ? `<p class="muted" style="font-size:0.9rem"><strong>Cél:</strong> ${esc(rb.goal)}</p>` : ''}
     <ul class="rules-list">
       ${meta.rules.map((r) => `<li>${esc(r)}</li>`).join('')}
     </ul>
@@ -788,6 +893,12 @@ function bindLobbyStartControls() {
       net.send({ type: 'start_game', options: { gameId: ui.state.selectedGameId } });
     };
   }
+  appEl.querySelectorAll('[data-open-rules]').forEach((btn) => {
+    btn.onclick = () => {
+      sound.click();
+      openRulebookModal(btn.dataset.openRules);
+    };
+  });
 }
 
 function renderLobby() {
@@ -859,8 +970,14 @@ function renderLobby() {
         }
       </div>
       <div class="kicker">VÁLASSZ JÁTÉKOT (${s.games.length} JÁTÉK)</div>
+      <div class="cat-strip">
+        ${GAME_CATEGORIES.map(
+          (c) => `<button type="button" class="cat-chip ${ui.lobbyCategory === c.id ? 'active' : ''}" data-cat="${c.id}">${c.label}</button>`
+        ).join('')}
+      </div>
       <div class="game-deck">
         ${s.games
+          .filter((g) => ui.lobbyCategory === 'all' || (RULEBOOKS[g.id]?.category || 'party') === ui.lobbyCategory)
           .map(
             (g) => `
           <button type="button" class="game-card ${g.id === s.selectedGameId ? 'selected' : ''}"
@@ -897,6 +1014,15 @@ function renderLobby() {
   appEl.querySelector('[data-reset-scores]')?.addEventListener('click', () => {
     sound.click();
     net.send({ type: 'reset_scores' });
+  });
+
+  appEl.querySelectorAll('[data-cat]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      sound.click();
+      ui.lobbyCategory = btn.dataset.cat;
+      ui.viewKey = null;
+      render();
+    });
   });
 
   if (s.me.isHost) {
@@ -1885,9 +2011,25 @@ function renderGameOver() {
   const sorted = [...s.players].sort((a, b) => b.score - a.score);
   const champ = sorted[0];
 
+  launchConfetti(56);
+
   let extraShotBanner = '';
   if (s.shotsMode) {
-    if (s.gameId === 'heads-up' && gs.lowestPlayerIds?.length) {
+    if (isUnoGame(s.gameId) && gs.seats?.length) {
+      const eliminated = gs.seats.filter((st) => st.eliminated).map((st) => findPlayer(s.players, st.playerId).name);
+      const maxCards = Math.max(...gs.seats.map((st) => st.cardCount));
+      const mostCards = gs.seats
+        .filter((st) => !st.eliminated && st.cardCount === maxCards && st.playerId !== gs.winnerId)
+        .map((st) => findPlayer(s.players, st.playerId).name);
+      const losers = eliminated.length ? eliminated : mostCards;
+      if (losers.length) {
+        extraShotBanner = shotBanner(
+          true,
+          'UNO VÉGEREDMÉNY',
+          `${esc(losers.join(', '))} ${eliminated.length ? 'kiesett 25 lappal' : `maradt a legtöbb lappal (${maxCards} db)`} — igyon egy felest!`
+        );
+      }
+    } else if (s.gameId === 'heads-up' && gs.lowestPlayerIds?.length) {
       const names = gs.lowestPlayerIds.map((id) => findPlayer(s.players, id).name).join(', ');
       extraShotBanner = shotBanner(true, 'HOMLOKRA! VÉGEREDMÉNY', `A legkevesebb pontot szerezte: ${esc(names)} — igyon egy felest!`);
     } else if (s.gameId === 'fishbowl') {
@@ -1901,13 +2043,15 @@ function renderGameOver() {
     }
   }
 
+  const heroSub = isUnoGame(s.gameId) && gs.winReason ? gs.winReason : (champ ? `${champ.score} összpontszámmal az asztal élén.` : '');
+
   appEl.innerHTML = `
     ${renderTopbar('Végeredmény')}
     <div class="card ink-invert" style="text-align:center;align-items:center">
       <div class="kicker">MENET VÉGE · ${esc(s.gameMeta?.title || '')}</div>
       ${champ ? renderStampSvg(champ.stamp, 'lg') : ''}
-      <h1>${champ ? `${esc(champ.name)} vezet!` : 'Vége a menetnek'}</h1>
-      <p class="muted">${champ ? `${champ.score} összpontszámmal az asztal élén.` : ''}</p>
+      <h1>${isUnoGame(s.gameId) && gs.winnerId ? `${esc(findPlayer(s.players, gs.winnerId).name)} nyert!` : (champ ? `${esc(champ.name)} vezet!` : 'Vége a menetnek')}</h1>
+      <p class="muted">${esc(heroSub)}</p>
     </div>
     ${extraShotBanner}
 

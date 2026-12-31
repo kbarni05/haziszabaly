@@ -10,10 +10,15 @@ import android.os.Build
 import android.os.Bundle
 import android.util.TypedValue
 import android.view.Gravity
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.view.animation.DecelerateInterpolator
+import android.view.animation.OvershootInterpolator
 import android.webkit.JsResult
 import android.webkit.WebChromeClient
+import android.webkit.WebResourceError
+import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -23,6 +28,8 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import hu.haziszabaly.app.net.DiscoveredHost
 import hu.haziszabaly.app.net.LanUtils
 import hu.haziszabaly.app.net.NsdHelper
@@ -37,16 +44,17 @@ class MainActivity : AppCompatActivity() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private lateinit var rootFrame: FrameLayout
     private lateinit var launcherScroll: ScrollView
+    private lateinit var launcherColumn: LinearLayout
     private lateinit var webContainer: LinearLayout
     private lateinit var webView: WebView
     private lateinit var webBarTitle: TextView
     private lateinit var discoveredBox: LinearLayout
     private lateinit var ipInput: EditText
     private lateinit var updateStatusText: TextView
+    private lateinit var hostBtn: Button
 
     private var nsdHelper: NsdHelper? = null
     private var pendingApkFile: File? = null
-    private var latestUpdate: ReleaseUpdate? = null
     private var isInWebMode = false
 
     private val prefs by lazy { getSharedPreferences("haziszabaly_prefs", MODE_PRIVATE) }
@@ -71,6 +79,15 @@ class MainActivity : AppCompatActivity() {
             )
         }
 
+        // CRITICAL for Android 15 (targetSdk 35) edge-to-edge: pad system bars & keyboard cleanly!
+        ViewCompat.setOnApplyWindowInsetsListener(rootFrame) { view, insets ->
+            val bars = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime()
+            )
+            view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            insets
+        }
+
         launcherScroll = buildLauncherView()
         webContainer = buildWebViewContainer()
         webContainer.visibility = View.GONE
@@ -78,6 +95,13 @@ class MainActivity : AppCompatActivity() {
         rootFrame.addView(launcherScroll)
         rootFrame.addView(webContainer)
         setContentView(rootFrame)
+
+        // Clear WebView cache automatically after an app auto-update
+        val lastVer = prefs.getInt("last_version_code", -1)
+        if (lastVer != BuildConfig.VERSION_CODE) {
+            webView.clearCache(true)
+            prefs.edit().putInt("last_version_code", BuildConfig.VERSION_CODE).apply()
+        }
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
@@ -93,13 +117,13 @@ class MainActivity : AppCompatActivity() {
             }
         })
 
+        animateLauncherEntrance()
         startNsdDiscovery()
         checkUpdates(silent = true)
     }
 
     override fun onResume() {
         super.onResume()
-        // If user just granted "Install unknown apps" permission, resume APK install automatically!
         val apk = pendingApkFile
         if (apk != null && apk.exists() && !GitHubUpdater.needsUnknownSourcesPermission(this)) {
             pendingApkFile = null
@@ -111,6 +135,21 @@ class MainActivity : AppCompatActivity() {
         nsdHelper?.stopDiscovery()
         scope.cancel()
         super.onDestroy()
+    }
+
+    private fun animateLauncherEntrance() {
+        for (i in 0 until launcherColumn.childCount) {
+            val child = launcherColumn.getChildAt(i)
+            child.alpha = 0f
+            child.translationY = dp(24).toFloat()
+            child.animate()
+                .alpha(1f)
+                .translationY(0f)
+                .setStartDelay(i * 65L)
+                .setDuration(380L)
+                .setInterpolator(DecelerateInterpolator(1.8f))
+                .start()
+        }
     }
 
     private fun requestNotificationPermissionIfNeeded() {
@@ -126,11 +165,11 @@ class MainActivity : AppCompatActivity() {
     private fun dp(v: Int): Int =
         TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v.toFloat(), resources.displayMetrics).toInt()
 
-    private fun cardDrawable(fill: Int = colCard, radiusDp: Int = 12): GradientDrawable =
+    private fun cardDrawable(fill: Int = colCard, radiusDp: Int = 12, strokeColor: Int = colInk): GradientDrawable =
         GradientDrawable().apply {
             setColor(fill)
             cornerRadius = dp(radiusDp).toFloat()
-            setStroke(dp(2), colInk)
+            setStroke(dp(2), strokeColor)
         }
 
     private fun buildLauncherView(): ScrollView {
@@ -138,29 +177,29 @@ class MainActivity : AppCompatActivity() {
             isFillViewport = true
             setBackgroundColor(colPaper)
         }
-        val col = LinearLayout(this).apply {
+        launcherColumn = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(18), dp(22), dp(18), dp(28))
+            setPadding(dp(18), dp(20), dp(18), dp(28))
         }
 
         // 1. Header Card
         val header = makeCard(colCard).apply {
-            addView(makeKicker("HELYI HÁLÓZATI TÁRSASJÁTÉK · v${BuildConfig.VERSION_NAME}", colVermilion))
+            addView(makeKicker("HELYI HÁLÓZATI GYŰJTEMÉNY · v${BuildConfig.VERSION_NAME}", colVermilion))
             addView(TextView(this@MainActivity).apply {
                 text = "Háziszabály"
-                textSize = 30f
+                textSize = 32f
                 typeface = Typeface.SERIF
                 setTypeface(typeface, Typeface.BOLD)
                 setTextColor(colInk)
                 setPadding(0, dp(4), 0, dp(6))
             })
             addView(TextView(this@MainActivity).apply {
-                text = "11 magyar társasjáték (Törött telefon, Ki a legvalószínűbb?, Kamuszótár, Imposztor, Homlokra!, Kalapjáték, Csattanó, Fedősztori, Ráhangoló, Hamisítvány, Nyomás alatt) + Buli/Feles mód beépítve — PC nélkül is indíthatsz szobát, és iPhone-ról is csatlakozhatnak QR-kóddal!"
+                text = "14 teljes magyar társasjáték (3 UNO kártyajáték + 11 buli- és blöffjáték) beépítve az appba — PC nélkül indíthatsz szobát, és iPhone-ról is csatlakozhatnak QR-kóddal!"
                 textSize = 14f
                 setTextColor(colSoft)
             })
         }
-        col.addView(header, lpMatchWrap(bottom = 14))
+        launcherColumn.addView(header, lpMatchWrap(bottom = 14))
 
         // 2. Host Locally Card (Phone acts as LAN server!)
         val hostCard = makeCard(colCard).apply {
@@ -179,11 +218,12 @@ class MainActivity : AppCompatActivity() {
                 setTextColor(colSoft)
                 setPadding(0, 0, 0, dp(12))
             })
-            addView(makeButton("Szoba indítása ezen a telefonon", colVermilion, Color.WHITE) {
+            hostBtn = makeButton("Szoba indítása ezen a telefonon", colVermilion, Color.WHITE) {
                 startLocalHostAndOpen()
-            })
+            }
+            addView(hostBtn)
         }
-        col.addView(hostCard, lpMatchWrap(bottom = 14))
+        launcherColumn.addView(hostCard, lpMatchWrap(bottom = 14))
 
         // 3. Join Existing Host Card (Auto-discovered + Manual IP)
         val joinCard = makeCard(colCard).apply {
@@ -229,7 +269,7 @@ class MainActivity : AppCompatActivity() {
                 }
             })
         }
-        col.addView(joinCard, lpMatchWrap(bottom = 14))
+        launcherColumn.addView(joinCard, lpMatchWrap(bottom = 14))
 
         // 4. GitHub Auto-Updater Card
         val updateCard = makeCard(colCard).apply {
@@ -245,9 +285,9 @@ class MainActivity : AppCompatActivity() {
                 checkUpdates(silent = false)
             })
         }
-        col.addView(updateCard, lpMatchWrap(bottom = 10))
+        launcherColumn.addView(updateCard, lpMatchWrap(bottom = 10))
 
-        scroll.addView(col)
+        scroll.addView(launcherColumn)
         return scroll
     }
 
@@ -262,20 +302,27 @@ class MainActivity : AppCompatActivity() {
             )
         }
 
-        // Compact native header bar so you can always see your Wi-Fi IP or return to launcher
         val bar = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setBackgroundColor(colInk)
-            setPadding(dp(10), dp(6), dp(10), dp(6))
+            setPadding(dp(10), dp(7), dp(10), dp(7))
         }
         val backBtn = TextView(this).apply {
             text = "← Főmenü"
             setTextColor(Color.WHITE)
-            textSize = 13f
+            textSize = 13.5f
             setTypeface(null, Typeface.BOLD)
-            setPadding(dp(6), dp(6), dp(10), dp(6))
+            setPadding(dp(6), dp(6), dp(12), dp(6))
             setOnClickListener { confirmReturnToLauncher() }
+        }
+        val reloadBtn = TextView(this).apply {
+            text = "↻"
+            setTextColor(Color.WHITE)
+            textSize = 16f
+            setTypeface(null, Typeface.BOLD)
+            setPadding(dp(8), dp(4), dp(8), dp(4))
+            setOnClickListener { webView.reload() }
         }
         webBarTitle = TextView(this).apply {
             text = "Háziszabály"
@@ -286,6 +333,7 @@ class MainActivity : AppCompatActivity() {
             layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
         }
         bar.addView(backBtn)
+        bar.addView(reloadBtn)
         bar.addView(webBarTitle)
         box.addView(bar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
 
@@ -293,11 +341,25 @@ class MainActivity : AppCompatActivity() {
             setBackgroundColor(colPaper)
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
-            settings.databaseEnabled = true
             settings.mediaPlaybackRequiresUserGesture = false
             settings.mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
-            settings.cacheMode = WebSettings.LOAD_DEFAULT
-            webViewClient = WebViewClient()
+            settings.cacheMode = WebSettings.LOAD_NO_CACHE
+            webViewClient = object : WebViewClient() {
+                override fun onReceivedError(
+                    view: WebView?,
+                    request: WebResourceRequest?,
+                    error: WebResourceError?
+                ) {
+                    if (request?.isForMainFrame == true) {
+                        val desc = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) error?.description else "Kapcsolati hiba"
+                        Toast.makeText(
+                            this@MainActivity,
+                            "Nem érhető el a szerver ($desc). Ellenőrizd a Wi-Fi-t!",
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
+                }
+            }
             webChromeClient = object : WebChromeClient() {
                 override fun onJsConfirm(
                     view: WebView?,
@@ -321,16 +383,32 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun startLocalHostAndOpen() {
+        hostBtn.isEnabled = false
+        hostBtn.text = "Szerver indítása…"
         LanGameService.start(this)
+
         scope.launch {
-            // Wait briefly for embedded Ktor server to bind port 3000
             var tries = 0
-            while (!LanGameService.isServerRunning && tries < 25) {
-                delay(120)
+            while (!LanGameService.isServerRunning && LanGameService.lastError == null && tries < 40) {
+                delay(125)
                 tries++
             }
-            val ip = LanUtils.getPrimaryLanIp()
-            openGameUrl("http://127.0.0.1:${LanGameService.PORT}", "Wi-Fi host: http://$ip:${LanGameService.PORT}")
+            hostBtn.isEnabled = true
+            hostBtn.text = "Szoba indítása ezen a telefonon"
+
+            if (!LanGameService.isServerRunning) {
+                val err = LanGameService.lastError ?: "Időtúllépés a helyi szerver indításánál."
+                AlertDialog.Builder(this@MainActivity)
+                    .setTitle("Szerver indítási hiba")
+                    .setMessage(err)
+                    .setPositiveButton("OK", null)
+                    .show()
+                return@launch
+            }
+
+            val ip = withContext(Dispatchers.IO) { LanUtils.getPrimaryLanIp() }
+            val port = LanGameService.activePort
+            openGameUrl("http://127.0.0.1:$port", "Wi-Fi: http://$ip:$port")
         }
     }
 
@@ -338,7 +416,9 @@ class MainActivity : AppCompatActivity() {
         isInWebMode = true
         webBarTitle.text = barLabel
         launcherScroll.visibility = View.GONE
+        webContainer.alpha = 0f
         webContainer.visibility = View.VISIBLE
+        webContainer.animate().alpha(1f).setDuration(220L).start()
         webView.loadUrl(url)
     }
 
@@ -356,6 +436,7 @@ class MainActivity : AppCompatActivity() {
                 isInWebMode = false
                 webContainer.visibility = View.GONE
                 launcherScroll.visibility = View.VISIBLE
+                animateLauncherEntrance()
             }
             .apply {
                 if (LanGameService.isServerRunning) {
@@ -365,6 +446,7 @@ class MainActivity : AppCompatActivity() {
                         webView.loadUrl("about:blank")
                         webContainer.visibility = View.GONE
                         launcherScroll.visibility = View.VISIBLE
+                        animateLauncherEntrance()
                     }
                 }
             }
@@ -423,7 +505,6 @@ class MainActivity : AppCompatActivity() {
                         Toast.makeText(this@MainActivity, "A legfrissebb verziót használod (v${BuildConfig.VERSION_NAME})!", Toast.LENGTH_SHORT).show()
                     }
                 } else {
-                    latestUpdate = update
                     updateStatusText.text = "Új verzió érhető el: ${update.tagName} (jelenlegi: v${BuildConfig.VERSION_NAME})"
                     showUpdateDialog(update)
                 }
@@ -511,6 +592,7 @@ class MainActivity : AppCompatActivity() {
         letterSpacing = 0.08f
     }
 
+    @SuppressLint("ClickableViewAccessibility")
     private fun makeButton(label: String, bg: Int, fg: Int, onClick: () -> Unit): Button =
         Button(this).apply {
             text = label
@@ -521,6 +603,14 @@ class MainActivity : AppCompatActivity() {
             background = cardDrawable(bg, 10)
             minimumHeight = dp(48)
             setPadding(dp(14), dp(10), dp(14), dp(10))
+            setOnTouchListener { v, ev ->
+                when (ev.action) {
+                    MotionEvent.ACTION_DOWN -> v.animate().scaleX(0.965f).scaleY(0.965f).setDuration(80).start()
+                    MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL ->
+                        v.animate().scaleX(1f).scaleY(1f).setDuration(150).setInterpolator(OvershootInterpolator()).start()
+                }
+                false
+            }
             setOnClickListener { onClick() }
         }
 

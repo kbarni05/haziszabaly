@@ -138,6 +138,7 @@ class EmbeddedServer(
                     try {
                         val bytes = appContext.assets.open("public/$mapped").use { it.readBytes() }
                         val ct = contentTypeFor(mapped)
+                        call.response.header(HttpHeaders.CacheControl, "no-store, no-cache, must-revalidate")
                         call.respondBytes(bytes, ct)
                     } catch (_: Exception) {
                         call.respond(HttpStatusCode.NotFound, "Az oldal nem található.")
