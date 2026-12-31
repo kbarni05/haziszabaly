@@ -363,6 +363,25 @@ export function createUnoGame(variant, room, options, helpers) {
       return { ok: false, error: 'Most senkit sem lehet lefülelni.' };
     }
 
+    if (action === 'force_next' && me.isHost) {
+      const stuckId = currentPlayerId();
+      if (!stuckId) return { ok: false };
+      const hand = hands.get(stuckId);
+      const count = state.pendingDraw > 0 ? state.pendingDraw : 1;
+      state.pendingDraw = 0;
+      state.minStackVal = 0;
+      for (let i = 0; i < count; i++) hand.push(drawOne());
+      state.unoCalledIds.delete(stuckId);
+      const ko = checkElimination(stuckId);
+      if (state.phase === 'game_over') return { ok: true };
+      if (!ko) {
+        setEvent(`A házigazda átugrotta ${playerName(stuckId)} körét (+${count} lap).`);
+        advanceTurn(1);
+      }
+      helpers.broadcast();
+      return { ok: true };
+    }
+
     const curId = currentPlayerId();
     if (playerId !== curId) {
       return { ok: false, error: 'Most nem te jössz!' };

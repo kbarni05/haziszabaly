@@ -198,7 +198,9 @@ const net = new GameNet({
         ui.wagerDoubled = false;
         ui.localClockStartMs = null;
         ui.canvasAutoSubmitted = false;
-        if (msg.gameId !== prevGame) resetUnoUiState();
+        if (msg.gameId !== prevGame || (newPhase === 'playing' && prevPhase === 'game_over')) {
+          resetUnoUiState();
+        }
       }
 
       render();

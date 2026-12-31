@@ -37,8 +37,8 @@ export function computeExtraViewKey(s) {
     return `fb:${gs.phase}:${gs.roundNum}:${gs.activePlayerId || ''}:${gs.hasSubmittedSlips ? 1 : 0}`;
   }
   if (s.gameId === 'quiplash') {
-    const doneAll = (gs.myPrompts || []).every((p) => p.myAnswer != null);
-    return `qp:${gs.phase}:${gs.battleIndex}:${doneAll ? 1 : 0}`;
+    const doneCnt = (gs.myPrompts || []).filter((p) => p.myAnswer != null).length;
+    return `qp:${gs.phase}:${gs.battleIndex}:${doneCnt}`;
   }
   return null;
 }
@@ -119,6 +119,8 @@ export function patchExtraView(appEl, s, ctx) {
     if (subEl) subEl.textContent = `${gs.slipsSubmittedCount} / ${gs.expectedCount} fő bedobta`;
     const tsEl = appEl.querySelector('[data-fb-scores]');
     if (tsEl) tsEl.innerHTML = `<span class="pill" style="border-color:var(--vermilion);color:var(--vermilion)">Cinóber: ${gs.teamScores.red}</span> <span class="pill" style="border-color:var(--cobalt);color:var(--cobalt)">Kobalt: ${gs.teamScores.blue}</span>`;
+    const gotEl = appEl.querySelector('[data-fb-got]');
+    if (gotEl) gotEl.textContent = `${gs.turnGotCount} találat ebben a körben`;
     return true;
   }
 
@@ -865,7 +867,7 @@ export function renderExtraGame(appEl, s, ui, ctx) {
               : `
             <h2>${esc(actP.name)} magyaráz / mutogat!</h2>
             <p class="muted">${esc(gs.roundDesc)}</p>
-            <div class="big-readout">${gs.turnGotCount} találat ebben a körben</div>
+            <div class="big-readout" data-fb-got>${gs.turnGotCount} találat ebben a körben</div>
             ${s.me.isHost ? `<button type="button" class="btn btn-paper btn-sm" data-force-next>Kör vége</button>` : ''}
           `
           }

@@ -239,6 +239,7 @@ export function renderUnoView(appEl, s, ctx) {
           : `
         <div class="uno-turn-banner ${gs.isMyTurn ? 'my-turn' : ''}">
           <strong>${gs.isMyTurn ? (gs.pendingDraw > 0 ? `TE JÖSSZ! Rakj rá +${gs.minStackVal} vagy nagyobb lapot, vagy húzz ${gs.pendingDraw} lapot!` : 'TE JÖSSZ! Bökj egy kiemelt lapra vagy húzz!') : `Most ${esc(curP.name)} következik…`}</strong>
+          ${!gs.isMyTurn && s.me.isHost ? `<div style="margin-top:6px"><button type="button" class="icon-btn" id="uno-force-skip">Kör átugrása (házigazda)</button></div>` : ''}
         </div>
 
         <div class="row-between" style="gap:8px">
@@ -277,6 +278,11 @@ export function renderUnoView(appEl, s, ctx) {
   appEl.querySelector('#uno-shout-btn')?.addEventListener('click', () => {
     sound.reveal();
     sendAction('call_uno');
+  });
+
+  appEl.querySelector('#uno-force-skip')?.addEventListener('click', () => {
+    sound.click();
+    sendAction('force_next');
   });
 
   appEl.querySelectorAll('[data-catch-uno]').forEach((btn) => {

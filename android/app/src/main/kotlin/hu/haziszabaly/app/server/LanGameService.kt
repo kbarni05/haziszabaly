@@ -8,8 +8,10 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
+import android.net.wifi.WifiManager
 import android.os.Build
 import android.os.IBinder
+import android.os.PowerManager
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import hu.haziszabaly.app.MainActivity
@@ -59,6 +61,8 @@ class LanGameService : Service() {
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var server: EmbeddedServer? = null
     private var nsdHelper: NsdHelper? = null
+    private var wakeLock: PowerManager.WakeLock? = null
+    private var wifiLock: WifiManager.WifiLock? = null
 
     override fun onCreate() {
         super.onCreate()
@@ -99,6 +103,7 @@ class LanGameService : Service() {
                 activePort = chosenPort
                 isServerRunning = true
                 lastError = null
+                acquireLocks()
 
                 val ip = LanUtils.getPrimaryLanIp()
                 updateNotification("Csatlakozás Wi-Fi-n: http://$ip:$chosenPort")
@@ -123,6 +128,7 @@ class LanGameService : Service() {
 
     override fun onDestroy() {
         isServerRunning = false
+        releaseLocks()
         nsdHelper?.unregisterHostService()
         nsdHelper = null
         val srv = server
@@ -138,6 +144,39 @@ class LanGameService : Service() {
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
+
+    @Suppress("DEPRECATION")
+    private fun acquireLocks() {
+        try {
+            val pm = getSystemService(Context.POWER_SERVICE) as? PowerManager
+            wakeLock = pm?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Haziszabaly::LanServerLock")?.apply {
+                setReferenceCounted(false)
+                acquire(4 * 60 * 60 * 1000L) // max 4 hours safety cap
+            }
+            val wm = applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager
+            val mode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                WifiManager.WIFI_MODE_FULL_LOW_LATENCY
+            } else {
+                WifiManager.WIFI_MODE_FULL_HIGH_PERF
+            }
+            wifiLock = wm?.createWifiLock(mode, "Haziszabaly::WifiLock")?.apply {
+                setReferenceCounted(false)
+                acquire()
+            }
+        } catch (_: Exception) {
+        }
+    }
+
+    private fun releaseLocks() {
+        try {
+            if (wakeLock?.isHeld == true) wakeLock?.release()
+        } catch (_: Exception) {}
+        wakeLock = null
+        try {
+            if (wifiLock?.isHeld == true) wifiLock?.release()
+        } catch (_: Exception) {}
+        wifiLock = null
+    }
 
     private fun createChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {

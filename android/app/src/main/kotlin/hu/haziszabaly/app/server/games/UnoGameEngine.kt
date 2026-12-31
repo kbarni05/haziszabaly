@@ -332,6 +332,24 @@ class UnoGameEngine(
             return ActionResult(false, "Most senkit sem lehet lefülelni.")
         }
 
+        if (action == "force_next" && me.isHost) {
+            val stuckId = currentPlayerId() ?: return ActionResult(false)
+            val hand = hands[stuckId] ?: return ActionResult(false)
+            val count = if (pendingDraw > 0) pendingDraw else 1
+            pendingDraw = 0
+            minStackVal = 0
+            repeat(count) { hand.add(drawOne()) }
+            unoCalledIds.remove(stuckId)
+            val ko = checkElimination(stuckId)
+            if (phase == "game_over") return ActionResult(true)
+            if (!ko) {
+                setEvent("A házigazda átugrotta ${playerName(stuckId)} körét (+$count lap).")
+                advanceTurn(1)
+            }
+            helpers.broadcast()
+            return ActionResult(true)
+        }
+
         if (playerId != currentPlayerId()) return ActionResult(false, "Most nem te jössz!")
 
         if (action == "draw_card") {
